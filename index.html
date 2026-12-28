@@ -437,7 +437,7 @@ td{background:white}
         <div class="public-form-field full"><label for="portalSurname">Surname</label><input id="portalSurname" autocomplete="family-name" placeholder="Enter your surname"></div>
       </div>
       <div id="studentLoginMessage" class="public-modal-note" style="display:none" aria-live="polite"></div>
-      <div class="public-modal-note">Prototype only: this is not secure authentication.</div>
+      <div class="public-modal-note">Forgot your details? Ask your exam officer.</div>
       <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:17px"><button class="public-btn public-btn-outline" type="button" onclick="closePublicModal('studentSchoolLoginModal')">Cancel</button><button class="public-btn public-btn-primary" type="button" id="studentPortalLoginButton" onclick="return loginStudentPortal(event)">Log In</button></div>
     </div>
   </div>
@@ -1025,7 +1025,7 @@ document.getElementById("schoolLookupForm").addEventListener("submit",function(e
     closePublicModal("schoolLoginModal");
     openPublicModal("schoolRoleModal");
   };
-  if(code===registeredCode || code===registeredCode.replace(/-/g,"")){open(schoolSettings.schoolName||"Your School");return;}
+  window.mokelSchoolCode=code;localStorage.setItem("mokel_pending_code",code);
   result.textContent="Checking…";
   mokelCall('school_login',{p_code:code}).then(name=>{if(name)open(name);else result.textContent="We couldn't find a school with that code.";}).catch(e=>result.textContent=e.message);
 });
@@ -4154,6 +4154,96 @@ function dirTab(tab){
       button(f.done?'Reopen':'Mark resolved',c,async()=>{await save(f.id,{done:!f.done},'feedback');dirTab('feedback');});});
   }
 }
+</script>
+<div class="public-modal-backdrop" id="staffAuthModal" role="dialog" aria-modal="true" aria-labelledby="staffTitle"><div class="public-modal">
+  <h2 id="staffTitle">School staff sign in</h2><p id="staffHelp"></p>
+  <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%">Continue with Google</button>
+  <div class="public-form-grid" style="margin-top:12px">
+    <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
+    <div class="public-form-field full" id="staffPhoneBox"><label for="staffPhone">Phone number</label><input id="staffPhone" type="tel" autocomplete="tel"></div>
+    <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password"></div>
+  </div>
+  <div id="staffMessage" class="public-modal-note" role="alert" style="display:none"></div>
+  <button class="public-btn public-btn-primary" type="button" id="staffGo" style="width:100%;margin-top:10px"></button>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="public-btn public-btn-outline" type="button" id="staffSwitch"></button><button class="public-btn public-btn-outline" type="button" id="staffForgot">Forgot password?</button><button class="public-btn public-btn-outline" type="button" onclick="closePublicModal('staffAuthModal')">Cancel</button></div>
+</div></div>
+<script>
+const STAFF_KEY='mokel_staff_session',CODE_KEY='mokel_pending_code',OWNER_KEY='mokel_device_owner';
+let staffMode='login',staffOK=false;
+const siteURL=()=>location.origin+location.pathname;
+const getCode=()=>window.mokelSchoolCode||localStorage.getItem(CODE_KEY)||'';
+async function authCall(path,method,body,token){
+  let res;try{res=await fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('No connection. Check your internet.');}
+  const t=await res.text(),d=t?JSON.parse(t):{};if(!res.ok)throw new Error(d.msg||d.message||d.error_description||'Request failed.');return d;
+}
+function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
+function staffShow(mode){
+  staffMode=mode;staffSay('');$('staffPass').value='';
+  const T={login:['School staff sign in','Sign in','Create an account'],signup:['Create school account','Create account','I have an account'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel']}[mode];
+  $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
+  $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':'';
+  $('staffEmailBox').hidden=mode==='reset';$('staffPhoneBox').hidden=mode!=='signup';$('staffPassBox').hidden=mode==='forgot';
+  $('staffGoogle').hidden=mode==='forgot'||mode==='reset';$('staffForgot').hidden=mode!=='login';
+}
+function openStaffAuth(mode='login'){staffShow(mode);openPublicModal('staffAuthModal');}
+let resetToken='';
+$('staffSwitch').onclick=()=>staffShow(staffMode==='login'?'signup':'login');
+$('staffForgot').onclick=()=>staffShow('forgot');
+$('staffGoogle').onclick=()=>{localStorage.setItem(CODE_KEY,getCode());location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(siteURL());};
+$('staffPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('staffGo').click();});
+$('staffGo').onclick=async()=>{
+  const email=$('staffEmail').value.trim(),password=$('staffPass').value,back='?redirect_to='+encodeURIComponent(siteURL());
+  if(staffMode!=='reset'&&!email){staffSay('Enter your email.');return;}
+  if((staffMode==='signup'||staffMode==='reset')&&password.length<8){staffSay('Use at least 8 characters.');return;}
+  $('staffGo').disabled=true;staffSay('Please wait…');
+  try{
+    localStorage.setItem(CODE_KEY,getCode());
+    if(staffMode==='signup'){
+      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password,data:{phone:$('staffPhone').value.trim()}});
+      if(d.access_token)await staffEnter(d);else staffSay('Check your email and tap the confirmation link. If you already have an account, sign in or reset your password.');
+    }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
+    else if(staffMode==='reset'){await authCall('/auth/v1/user','PUT',{password},resetToken);resetToken='';staffShow('login');staffSay('Password changed. Sign in with the new one.');}
+    else await staffEnter(await authCall('/auth/v1/token?grant_type=password','POST',{email,password}));
+  }catch(e){staffSay(e.message);}
+  $('staffGo').disabled=false;
+};
+/* Each school's records are kept apart on this device */
+const DATA_KEY=k=>k.startsWith('mokel_demo_')&&k!=='mokel_demo_applications';
+function switchSchool(code){
+  const owner=localStorage.getItem(OWNER_KEY)||'';if(owner===code)return false;
+  const now={};Object.keys(localStorage).filter(DATA_KEY).forEach(k=>now[k]=localStorage.getItem(k));
+  const next=JSON.parse(localStorage.getItem('mokel_store:'+code)||'{}');
+  Object.keys(now).forEach(k=>localStorage.removeItem(k));
+  try{localStorage.setItem('mokel_store:'+(owner||'demo'),JSON.stringify(now));localStorage.removeItem('mokel_store:'+code);Object.entries(next).forEach(([k,v])=>localStorage.setItem(k,v));}
+  catch(e){Object.entries(now).forEach(([k,v])=>localStorage.setItem(k,v));throw new Error('This device is out of storage.');}
+  localStorage.setItem(OWNER_KEY,code);return true;
+}
+async function staffEnter(session){
+  const code=getCode();if(!code)throw new Error('Tap School Login and enter your school code first.');
+  const name=await authCall('/rest/v1/rpc/staff_enter','POST',{p_code:code},session.access_token);
+  const changed=switchSchool(code);
+  if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
+  sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
+  if(changed){sessionStorage.setItem('mokel_enter','1');location.href=siteURL();return;}
+  staffOK=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();
+}
+const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
+openAdministratorWorkspace=function(){if(staffOK)return openWorkspaceNow();openStaffAuth();};
+administratorLogout=function(){staffOK=false;sessionStorage.removeItem(STAFF_KEY);return logoutNow.apply(this,arguments);};
+openSchoolRoleLogin=function(role){
+  if(role==='administrator'){closePublicModal('schoolRoleModal');openAdministratorWorkspace();return;}
+  if((localStorage.getItem(OWNER_KEY)||'')!==getCode()){showToast('This device has no student records for this school yet.');return;}
+  roleLoginNow(role);
+};
+(async function(){
+  const h=new URLSearchParams(location.hash.slice(1)),token=h.get('access_token'),error=h.get('error_description');
+  if(token||error)history.replaceState(null,'',siteURL());
+  if(error){openStaffAuth();staffSay(error);return;}
+  if(token&&h.get('type')==='recovery'){resetToken=token;openStaffAuth('reset');return;}
+  if(token){openStaffAuth();staffSay('Signing you in…');try{await staffEnter({access_token:token});}catch(e){staffSay(e.message);}return;}
+  const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
+  if(saved&&saved.code===localStorage.getItem(OWNER_KEY)&&sessionStorage.getItem('mokel_enter')){sessionStorage.removeItem('mokel_enter');window.mokelSchoolCode=saved.code;staffOK=true;openAdministratorWorkspace();}
+})();
 </script>
 <div id="printResultSlip" style="display:none"></div>
 </body>

@@ -4187,7 +4187,10 @@ function staffShow(mode){
 }
 function openStaffAuth(mode='login'){staffShow(mode);openPublicModal('staffAuthModal');}
 let resetToken='';
-$('staffSwitch').onclick=()=>staffShow(staffMode==='login'?'signup':'login');
+$('staffSwitch').onclick=()=>{
+  if(staffMode==='login')staffShow('signup');
+  else staffShow('login');
+};
 $('staffForgot').onclick=()=>staffShow('forgot');
 $('staffGoogle').onclick=()=>{localStorage.setItem(CODE_KEY,getCode());location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(siteURL());};
 $('staffPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('staffGo').click();});
@@ -4200,9 +4203,21 @@ $('staffGo').onclick=async()=>{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='signup'){
       const d=await authCall('/auth/v1/signup'+back,'POST',{email,password,data:{phone:$('staffPhone').value.trim()}});
-      if(d.access_token)await staffEnter(d);else staffSay('Check your email and tap the confirmation link. If you already have an account, sign in or reset your password.');
+      if(d.access_token){
+        await staffEnter(d);
+      }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
+        staffSay('An account with this email may already exist. Please sign in or use Forgot password? if you cannot remember your password.');
+      }else{
+        staffShow('login');
+        staffSay('Account created. Please check your email and click the confirmation link. After confirmation, return here and sign in with your email and password.');
+      }
     }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
-    else if(staffMode==='reset'){await authCall('/auth/v1/user','PUT',{password},resetToken);resetToken='';staffShow('login');staffSay('Password changed. Sign in with the new one.');}
+    else if(staffMode==='reset'){
+      await authCall('/auth/v1/user','PUT',{password},resetToken);
+      resetToken='';
+      staffShow('login');
+      staffSay('Your password has been updated successfully. Please sign in with your new password.');
+    }
     else await staffEnter(await authCall('/auth/v1/token?grant_type=password','POST',{email,password}));
   }catch(e){staffSay(e.message);}
   $('staffGo').disabled=false;
@@ -4236,13 +4251,49 @@ openSchoolRoleLogin=function(role){
   roleLoginNow(role);
 };
 (async function(){
-  const h=new URLSearchParams(location.hash.slice(1)),token=h.get('access_token'),error=h.get('error_description');
+  const h=new URLSearchParams(location.hash.slice(1));
+  const token=h.get('access_token');
+  const authType=h.get('type')||'';
+  const error=h.get('error_description')||h.get('error')||'';
   if(token||error)history.replaceState(null,'',siteURL());
-  if(error){openStaffAuth();staffSay(error);return;}
-  if(token&&h.get('type')==='recovery'){resetToken=token;openStaffAuth('reset');return;}
-  if(token){openStaffAuth();staffSay('Signing you in…');try{await staffEnter({access_token:token});}catch(e){staffSay(e.message);}return;}
+
+  if(error){
+    openStaffAuth('login');
+    staffSay(decodeURIComponent(error.replace(/\\+/g,' ')));
+    return;
+  }
+
+  // Email confirmation verifies the address; it must not sign the user into the school workspace.
+  if(token&&authType==='signup'){
+    openStaffAuth('login');
+    staffSay('Your email address has been confirmed successfully. Please sign in with your email and password to continue.');
+    return;
+  }
+
+  // Password recovery links use the temporary token only to set a new password.
+  if(token&&authType==='recovery'){
+    resetToken=token;
+    openStaffAuth('reset');
+    staffSay('Your password reset link has been verified. Choose a new password.');
+    return;
+  }
+
+  // Google OAuth returns an access token and can continue into the school's workspace.
+  if(token){
+    openStaffAuth('login');
+    staffSay('Signing you in…');
+    try{await staffEnter({access_token:token});}
+    catch(e){staffSay(e.message);}
+    return;
+  }
+
   const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
-  if(saved&&saved.code===localStorage.getItem(OWNER_KEY)&&sessionStorage.getItem('mokel_enter')){sessionStorage.removeItem('mokel_enter');window.mokelSchoolCode=saved.code;staffOK=true;openAdministratorWorkspace();}
+  if(saved&&saved.code===localStorage.getItem(OWNER_KEY)&&sessionStorage.getItem('mokel_enter')){
+    sessionStorage.removeItem('mokel_enter');
+    window.mokelSchoolCode=saved.code;
+    staffOK=true;
+    openAdministratorWorkspace();
+  }
 })();
 </script>
 <div id="printResultSlip" style="display:none"></div>

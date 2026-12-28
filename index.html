@@ -878,6 +878,16 @@ td{background:white}
     </div>
   </div>
   <div class="panel">
+    <h3>Account Security</h3>
+    <p>Change the password used to sign in to this staff account.</p>
+    <div class="form-grid">
+      <div class="field"><label for="staffNewPassword">New password</label><input id="staffNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+      <div class="field"><label for="staffConfirmPassword">Confirm new password</label><input id="staffConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter the new password again"></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="button" onclick="changeStaffPassword()">Update Password</button></div>
+    <div id="staffPasswordStatus" class="csv-help" role="status" aria-live="polite"></div>
+  </div>
+  <div class="panel">
     <h3>Save and Data Backup</h3>
     <p>Save your settings after making changes. You can also export or restore the application's browser-based records.</p>
     <div class="notice">The backup file covers Mokel records stored in localStorage. Files uploaded in File Management are stored separately in IndexedDB and are not included in this backup.</div>
@@ -1146,7 +1156,7 @@ const SYSTEM_SETTINGS_KEY="mokel_system_settings_v1";
 const DEFAULT_SYSTEM_SETTINGS={schoolName:"Jewel Pride International School",schoolMotto:"",schoolAddress:"",schoolPhone:"",schoolEmail:"",schoolWebsite:"",schoolCode:"JEWEL-PRIDE",schoolLogo:"",primaryColor:"#173b70",accentColor:"#2878d0",academicYear:"",currentTerm:"First Term",termStart:"",termEnd:"",nextResumption:"",defaultDuration:60,defaultShuffle:true,defaultLockSubjects:false,resultFooter:"",signatory:""};
 function readSystemSettings(){try{const saved=JSON.parse(localStorage.getItem(SYSTEM_SETTINGS_KEY)||"{}");return {...DEFAULT_SYSTEM_SETTINGS,...(saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{})};}catch(e){return {...DEFAULT_SYSTEM_SETTINGS};}}
 function loadSystemSettingsIntoForm(){showSignaturePreview();const v=readSystemSettings();const fields={settingSchoolName:"schoolName",settingExamOfficer:"examOfficerName",settingWhatsApp:"supportWhatsApp",settingSchoolMotto:"schoolMotto",settingSchoolAddress:"schoolAddress",settingSchoolPhone:"schoolPhone",settingSchoolEmail:"schoolEmail",settingSchoolWebsite:"schoolWebsite",settingSchoolCode:"schoolCode",settingPrimaryColor:"primaryColor",settingAccentColor:"accentColor",settingAcademicYear:"academicYear",settingCurrentTerm:"currentTerm",settingTermStart:"termStart",settingTermEnd:"termEnd",settingNextResumption:"nextResumption",settingDefaultDuration:"defaultDuration",settingResultFooter:"resultFooter",settingSignatory:"signatory"};Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=v[key]??"";});document.getElementById("settingDefaultShuffle").checked=!!v.defaultShuffle;document.getElementById("settingDefaultLockSubjects").checked=!!v.defaultLockSubjects;renderSchoolLogoPreview(v.schoolLogo);updateSchoolThemePreview();applySchoolBranding();}
-function saveSystemSettings(){const duration=Number(document.getElementById("settingDefaultDuration").value||60);if(!Number.isInteger(duration)||duration<1||duration>600){alert("Default assessment duration must be between 1 and 600 minutes.");return;}const email=document.getElementById("settingSchoolEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Enter a valid school email address.");return;}const proposedCode=(document.getElementById("settingSchoolCode")?.value||"").trim().toUpperCase();if(!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(proposedCode)){alert("Use letters and numbers, with optional hyphens, for the School Code.");return;}const currentCode=(readSystemSettings().schoolCode||"JEWEL-PRIDE").toUpperCase();if(proposedCode!==currentCode&&!confirm("Changing the School Code will change how this school is identified at login. Continue?"))return;const v={schoolName:document.getElementById("settingSchoolName").value.trim(),schoolMotto:document.getElementById("settingSchoolMotto").value.trim(),schoolAddress:document.getElementById("settingSchoolAddress").value.trim(),schoolPhone:document.getElementById("settingSchoolPhone").value.trim(),schoolEmail:email,schoolWebsite:document.getElementById("settingSchoolWebsite").value.trim(),schoolCode:(document.getElementById("settingSchoolCode")?.value||"JEWEL-PRIDE").trim().toUpperCase(),schoolLogo:readSystemSettings().schoolLogo||"",supportWhatsApp:document.getElementById("settingWhatsApp").value.trim(),examOfficerName:document.getElementById("settingExamOfficer").value.trim(),examOfficerSignature:readSystemSettings().examOfficerSignature||"",primaryColor:document.getElementById("settingPrimaryColor")?.value||"#173b70",accentColor:document.getElementById("settingAccentColor")?.value||"#2878d0",academicYear:document.getElementById("settingAcademicYear").value.trim(),currentTerm:document.getElementById("settingCurrentTerm").value,termStart:document.getElementById("settingTermStart").value,termEnd:document.getElementById("settingTermEnd").value,nextResumption:document.getElementById("settingNextResumption").value,defaultDuration:duration,defaultShuffle:document.getElementById("settingDefaultShuffle").checked,defaultLockSubjects:document.getElementById("settingDefaultLockSubjects").checked,resultFooter:document.getElementById("settingResultFooter").value.trim(),signatory:document.getElementById("settingSignatory").value.trim()};if(v.termStart&&v.termEnd&&v.termEnd<v.termStart){alert("Term end date cannot be earlier than term start date.");return;}try{localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(v));applySchoolBranding();renderSchoolLogoPreview(v.schoolLogo||"");updateSchoolThemePreview();const status=document.getElementById("settingsStatus");if(status)status.textContent="Settings saved successfully.";alert("System settings saved successfully.");}catch(e){alert("Settings could not be saved. Browser storage may be full.");}}
+async function saveSystemSettings(){const duration=Number(document.getElementById("settingDefaultDuration").value||60);if(!Number.isInteger(duration)||duration<1||duration>600){alert("Default assessment duration must be between 1 and 600 minutes.");return;}const email=document.getElementById("settingSchoolEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Enter a valid school email address.");return;}const proposedCode=(document.getElementById("settingSchoolCode")?.value||"").trim().toUpperCase();if(!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(proposedCode)){alert("Use letters and numbers, with optional hyphens, for the School Code.");return;}const currentCode=(readSystemSettings().schoolCode||getCode()||"JEWEL-PRIDE").toUpperCase();if(proposedCode!==currentCode&&!confirm("Changing the School Code will update the school login code. Continue?"))return;if(proposedCode!==currentCode){try{await updateSchoolCodeOnServer(proposedCode);}catch(e){alert(e.message||"The school code could not be updated.");return;}}const v={schoolName:document.getElementById("settingSchoolName").value.trim(),schoolMotto:document.getElementById("settingSchoolMotto").value.trim(),schoolAddress:document.getElementById("settingSchoolAddress").value.trim(),schoolPhone:document.getElementById("settingSchoolPhone").value.trim(),schoolEmail:email,schoolWebsite:document.getElementById("settingSchoolWebsite").value.trim(),schoolCode:(document.getElementById("settingSchoolCode")?.value||"JEWEL-PRIDE").trim().toUpperCase(),schoolLogo:readSystemSettings().schoolLogo||"",supportWhatsApp:document.getElementById("settingWhatsApp").value.trim(),examOfficerName:document.getElementById("settingExamOfficer").value.trim(),examOfficerSignature:readSystemSettings().examOfficerSignature||"",primaryColor:document.getElementById("settingPrimaryColor")?.value||"#173b70",accentColor:document.getElementById("settingAccentColor")?.value||"#2878d0",academicYear:document.getElementById("settingAcademicYear").value.trim(),currentTerm:document.getElementById("settingCurrentTerm").value,termStart:document.getElementById("settingTermStart").value,termEnd:document.getElementById("settingTermEnd").value,nextResumption:document.getElementById("settingNextResumption").value,defaultDuration:duration,defaultShuffle:document.getElementById("settingDefaultShuffle").checked,defaultLockSubjects:document.getElementById("settingDefaultLockSubjects").checked,resultFooter:document.getElementById("settingResultFooter").value.trim(),signatory:document.getElementById("settingSignatory").value.trim()};if(v.termStart&&v.termEnd&&v.termEnd<v.termStart){alert("Term end date cannot be earlier than term start date.");return;}try{localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(v));applySchoolBranding();renderSchoolLogoPreview(v.schoolLogo||"");updateSchoolThemePreview();const status=document.getElementById("settingsStatus");if(status)status.textContent="Settings saved successfully.";alert("System settings saved successfully.");}catch(e){alert("Settings could not be saved. Browser storage may be full.");}}
 
 function applySchoolBranding(){
   const v=readSystemSettings();
@@ -1179,14 +1189,39 @@ function updateSchoolThemePreview(){
   const a=document.getElementById("settingAccentColor")?.value||"#2878d0";
   const bar=document.getElementById("schoolThemePreview");if(bar)bar.style.background="linear-gradient(90deg,"+p+" 0 50%,"+a+" 50% 100%)";
 }
-function saveSchoolIdentity(){
+async function updateSchoolCodeOnServer(newCode){
+  const old=readSystemSettings();
+  const currentCode=(old.schoolCode||getCode()||'').trim().toUpperCase();
+  if(newCode===currentCode)return;
+  const auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');
+  if(!auth||!auth.access_token)throw new Error('Your staff sign-in session is not available. Please sign out and sign in again before changing the school code.');
+  await staffAuthorizedCall('/rest/v1/rpc/staff_change_school_code','POST',{p_current_code:currentCode,p_new_code:newCode});
+  switchSchool(newCode);
+  window.mokelSchoolCode=newCode;
+  localStorage.setItem(CODE_KEY,newCode);
+  const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null')||{};
+  saved.code=newCode;
+  sessionStorage.setItem(STAFF_KEY,JSON.stringify(saved));
+}
+async function saveSchoolIdentity(){
   const code=(document.getElementById("settingSchoolCode").value||"").trim().toUpperCase();
   if(!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(code)){alert("Enter a valid School Code using letters, numbers and optional hyphens.");return;}
   const old=readSystemSettings();
-  if(code!==(old.schoolCode||"JEWEL-PRIDE").toUpperCase()&&!confirm("Changing the School Code will change the code used to identify this school. Continue?"))return;
-  const updated={...old,schoolCode:code,primaryColor:document.getElementById("settingPrimaryColor").value,accentColor:document.getElementById("settingAccentColor").value};
-  try{localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(updated));applySchoolBranding();updateSchoolThemePreview();const status=document.getElementById("schoolIdentityStatus");if(status)status.textContent="School code and theme saved in this browser. Email delivery and cross-device school lookup require the database integration.";showToast("School identity updated.");}
-  catch(e){alert("School identity could not be saved. Browser storage may be full.");}
+  const oldCode=(old.schoolCode||getCode()||"").trim().toUpperCase();
+  if(code!==oldCode&&!confirm("Changing the School Code will update the school's login code. Continue?"))return;
+  const status=document.getElementById("schoolIdentityStatus");
+  if(status)status.textContent="Saving school identity…";
+  try{
+    if(code!==oldCode)await updateSchoolCodeOnServer(code);
+    const updated={...old,schoolCode:code,primaryColor:document.getElementById("settingPrimaryColor").value,accentColor:document.getElementById("settingAccentColor").value};
+    localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(updated));
+    applySchoolBranding();updateSchoolThemePreview();
+    if(status)status.textContent="School identity and login code updated successfully.";
+    showToast("School identity updated.");
+  }catch(e){
+    if(status)status.textContent=e.message||"School identity could not be updated.";
+    showToast(e.message||"School identity could not be updated.");
+  }
 }
 function removeSchoolLogo(){
   const v=readSystemSettings();v.schoolLogo="";localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(v));renderSchoolLogoPreview("");applySchoolBranding();showToast("School logo removed.");
@@ -4160,7 +4195,6 @@ function dirTab(tab){
   <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%">Continue with Google</button>
   <div class="public-form-grid" style="margin-top:12px">
     <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
-    <div class="public-form-field full" id="staffPhoneBox"><label for="staffPhone">Phone number</label><input id="staffPhone" type="tel" autocomplete="tel"></div>
     <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password"></div>
   </div>
   <div id="staffMessage" class="public-modal-note" role="alert" style="display:none"></div>
@@ -4176,13 +4210,45 @@ async function authCall(path,method,body,token){
   let res;try{res=await fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('No connection. Check your internet.');}
   const t=await res.text(),d=t?JSON.parse(t):{};if(!res.ok)throw new Error(d.msg||d.message||d.error_description||'Request failed.');return d;
 }
+async function staffAuthorizedCall(path,method,body){
+  let saved=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');
+  if(!saved||!saved.access_token)throw new Error('Your staff sign-in session has expired. Please sign in again.');
+  try{return await authCall(path,method,body,saved.access_token);}
+  catch(firstError){
+    if(!saved.refresh_token)throw firstError;
+    try{
+      const fresh=await authCall('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:saved.refresh_token});
+      saved={access_token:fresh.access_token,refresh_token:fresh.refresh_token||saved.refresh_token};
+      sessionStorage.setItem('mokel_staff_auth',JSON.stringify(saved));
+      return await authCall(path,method,body,saved.access_token);
+    }catch(refreshError){throw firstError;}
+  }
+}
+async function changeStaffPassword(){
+  const first=$('staffNewPassword').value,second=$('staffConfirmPassword').value,status=$('staffPasswordStatus');
+  status.textContent='';
+  if(first.length<8){status.textContent='Use a password with at least 8 characters.';return;}
+  if(first!==second){status.textContent='The passwords do not match.';return;}
+  let auth;
+  try{auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');}catch(e){auth=null;}
+  if(!auth||!auth.access_token){status.textContent='Your sign-in session has expired. Please sign in again.';return;}
+  const button=document.querySelector('#settings button[onclick="changeStaffPassword()"]');
+  if(button)button.disabled=true;
+  status.textContent='Updating password…';
+  try{
+    await staffAuthorizedCall('/auth/v1/user','PUT',{password:first});
+    $('staffNewPassword').value='';$('staffConfirmPassword').value='';
+    status.textContent='Password updated successfully. Use the new password next time you sign in.';
+  }catch(e){status.textContent=e.message||'Password could not be updated. Please sign in again and retry.';}
+  finally{if(button)button.disabled=false;}
+}
 function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
 function staffShow(mode){
   staffMode=mode;staffSay('');$('staffPass').value='';
   const T={login:['School staff sign in','Sign in','Create an account'],signup:['Create school account','Create account','I have an account'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel']}[mode];
   $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
   $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':'';
-  $('staffEmailBox').hidden=mode==='reset';$('staffPhoneBox').hidden=mode!=='signup';$('staffPassBox').hidden=mode==='forgot';
+  $('staffEmailBox').hidden=mode==='reset';$('staffPassBox').hidden=mode==='forgot';
   $('staffGoogle').hidden=mode==='forgot'||mode==='reset';$('staffForgot').hidden=mode!=='login';
 }
 function openStaffAuth(mode='login'){staffShow(mode);openPublicModal('staffAuthModal');}
@@ -4202,7 +4268,7 @@ $('staffGo').onclick=async()=>{
   try{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='signup'){
-      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password,data:{phone:$('staffPhone').value.trim()}});
+      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password});
       if(d.access_token){
         await staffEnter(d);
       }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
@@ -4234,6 +4300,7 @@ function switchSchool(code){
   localStorage.setItem(OWNER_KEY,code);return true;
 }
 async function staffEnter(session){
+  if(session&&session.access_token)sessionStorage.setItem('mokel_staff_auth',JSON.stringify({access_token:session.access_token,refresh_token:session.refresh_token||''}));
   const code=getCode();if(!code)throw new Error('Tap School Login and enter your school code first.');
   const name=await authCall('/rest/v1/rpc/staff_enter','POST',{p_code:code},session.access_token);
   const changed=switchSchool(code);
@@ -4244,7 +4311,7 @@ async function staffEnter(session){
 }
 const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
 openAdministratorWorkspace=function(){if(staffOK)return openWorkspaceNow();openStaffAuth();};
-administratorLogout=function(){staffOK=false;sessionStorage.removeItem(STAFF_KEY);return logoutNow.apply(this,arguments);};
+administratorLogout=function(){staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');return logoutNow.apply(this,arguments);};
 openSchoolRoleLogin=function(role){
   if(role==='administrator'){closePublicModal('schoolRoleModal');openAdministratorWorkspace();return;}
   if((localStorage.getItem(OWNER_KEY)||'')!==getCode()){showToast('This device has no student records for this school yet.');return;}
@@ -4253,6 +4320,7 @@ openSchoolRoleLogin=function(role){
 (async function(){
   const h=new URLSearchParams(location.hash.slice(1));
   const token=h.get('access_token');
+  const refreshToken=h.get('refresh_token')||'';
   const authType=h.get('type')||'';
   const error=h.get('error_description')||h.get('error')||'';
   if(token||error)history.replaceState(null,'',siteURL());
@@ -4282,7 +4350,7 @@ openSchoolRoleLogin=function(role){
   if(token){
     openStaffAuth('login');
     staffSay('Signing you in…');
-    try{await staffEnter({access_token:token});}
+    try{await staffEnter({access_token:token,refresh_token:refreshToken});}
     catch(e){staffSay(e.message);}
     return;
   }

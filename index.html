@@ -484,6 +484,7 @@ td{background:white}
   <div class="nav-label">MANAGEMENT</div>
   <button class="nav-button" onclick="showPage('resultMaker',this)">✎ Result Maker</button>
   <button class="nav-button" onclick="showPage('files',this)">▧ File Management</button>
+  <button class="nav-button" type="button" id="schoolPaymentsNav" onclick="showSchoolPayments(this)">₦ Subscription &amp; Payment</button>
   <button class="nav-button" onclick="showPage('settings',this)">⚙ Settings</button>
 <div id="studentNav">
   <div class="nav-label">STUDENT MENU</div>
@@ -892,6 +893,7 @@ td{background:white}
     <h3>Account Security</h3>
     <p>Change the password used to sign in to this staff account.</p>
     <div class="form-grid">
+      <div class="field"><label for="staffCurrentPassword">Current password</label><input id="staffCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter your current password"></div>
       <div class="field"><label for="staffNewPassword">New password</label><input id="staffNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
       <div class="field"><label for="staffConfirmPassword">Confirm new password</label><input id="staffConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter the new password again"></div>
     </div>
@@ -901,6 +903,7 @@ td{background:white}
     <h3>Change Staff Login Email</h3>
     <p>Enter the new email address you want to use for this school's staff account. You must confirm the change from the email message before the new address becomes active.</p>
     <div class="form-grid">
+      <div class="field"><label for="staffEmailCurrentPassword">Current password</label><input id="staffEmailCurrentPassword" type="password" autocomplete="current-password" placeholder="Verify your current password"></div>
       <div class="field"><label for="staffNewEmail">New login email</label><input id="staffNewEmail" type="email" autocomplete="email" placeholder="Enter your new email address"></div>
     </div>
     <div class="form-actions"><button class="btn" type="button" onclick="changeStaffEmail()">Update Login Email</button></div>
@@ -1384,6 +1387,7 @@ function saveQuestions() {
 
 let mokelPageHistory=[];
 function showPage(page,button,fromBack=false) {
+  const paymentPanel=document.getElementById("mokelSchoolSubscriptionPanel");if(paymentPanel)paymentPanel.style.display="none";
   const currentPage=document.querySelector(".page.active");
   if(!fromBack&&currentPage&&currentPage.id&&currentPage.id!==page){
     mokelPageHistory.push(currentPage.id);
@@ -1489,6 +1493,7 @@ function installMokelBackNavigation(){
   const addEntry=()=>{try{history.pushState({mokelDepth:depth+1},"",location.href);depth++;}catch(error){}};
   document.addEventListener("click",function(){if(depth<8)addEntry();},true);
   window.addEventListener("popstate",function(event){
+    if(!document.getElementById('dirScreen')?.hidden){dirLogout();if(depth===0)addEntry();return;}
     depth=(event.state&&event.state.mokelDepth)||0;
     if(handleMokelBackNavigation()){if(depth===0)addEntry();}
     else if(depth>0)history.back();
@@ -3780,9 +3785,9 @@ function mkToggle(id){
   if(!open&&window.mkStopVoice)window.mkStopVoice();
 }
 document.getElementById('mkWhats').addEventListener('click',function(event){
-  const n=String(readSystemSettings().supportWhatsApp||'').replace(/\D/g,'');
+  const n=String(window.mokelDirectorWhatsApp||readSystemSettings().supportWhatsApp||'').replace(/\D/g,'');
   if(!n){event.preventDefault();alert('No WhatsApp number yet. The administrator can add one in Settings.');return;}
-  this.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hello, I need help with the school portal.');
+  this.href='https://wa.me/'+n+'?text='+encodeURIComponent((window.mokelDirectorWhatsAppGreeting||'Hello, I need assistance with Mokel.'));
 });
 (function(){
   const mic=document.getElementById('mkMic'),Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
@@ -4117,7 +4122,8 @@ window.addEventListener('submit',async function(event){
 <style>
 #dirScreen{position:fixed;inset:0;z-index:1000;overflow:auto;background:linear-gradient(135deg,#edf4ff 0%,#f6efff 48%,#fff4e8 100%);color:#172554;font-family:Arial,sans-serif}
 #dirScreen [hidden],#dirScreen[hidden]{display:none!important}
-#dirScreen header{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:16px 20px;background:linear-gradient(110deg,#172554,#4f46e5 58%,#9333ea);color:#fff;font-size:20px;font-weight:bold;box-shadow:0 5px 20px #1e1b4b25}
+#dirScreen header{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 22px;background:var(--primary,#173b70);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 3px 14px #17255422}
+#dirScreen .dir-main-header .dir-brand{display:flex;align-items:center;gap:10px}.dir-main-header .dir-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fff;color:#173b70;font-size:25px;font-weight:900}.dir-main-header .dir-brand strong{display:block;font-size:19px;letter-spacing:1px}.dir-main-header .dir-brand small{display:block;font-size:10px;letter-spacing:1.2px;opacity:.8}.dir-main-header button{margin:0!important}
 #dirScreen main{max-width:1120px;margin:0 auto;padding:18px}
 #dirScreen .card{background:#fff;border:1px solid #dbeafe;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #1e3a8a0d;overflow-wrap:anywhere}
 #dirScreen input,#dirScreen textarea,#dirScreen select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #c7d2fe;border-radius:10px;font:14px Arial;background:#fff;color:#172554}
@@ -4135,7 +4141,7 @@ window.addEventListener('submit',async function(event){
 #dirScreen .dir-google{background:#fff!important;color:#1f2937!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
 @media(max-width:600px){#dirScreen main{padding:10px}#dirScreen header{padding:12px;font-size:17px}#dirScreen header span:last-child{display:flex;flex-wrap:wrap}}
 </style>
-<div id="dirScreen" hidden><header><span>✦ MOKEL ASSESSMENT HUB · DIRECTOR</span><span><button type="button" onclick="refresh().then(()=>dirTab('overview')).catch(dirFail)">↻ Refresh</button><button type="button" onclick="dirLogout()">Log out</button><button type="button" class="alt" onclick="closeDirector()">Close</button></span></header><main>
+<div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><span><strong>MOKEL</strong><small>ASSESSMENT HUB · DIRECTOR</small></span></span><button type="button" onclick="dirLogout()">Log out</button></header><main>
 <form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="settings" onclick="dirTab('settings')">⚙ Settings</button></div><hr><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
@@ -4158,8 +4164,8 @@ async function openDirector(){
   $('dirScreen').hidden=false;$('dirDash').hidden=!sbSession;$('dirLogin').hidden=!!sbSession;$('dirHint').textContent='';
   if(sbSession)dirTab('overview');else{dirAuthMode='login';await dirRenderAuth();}
 }
-function closeDirector(){$('dirScreen').hidden=true;}
-function dirLogout(){sbSession=null;dirApplications=[];dirMessages=[];$('dirList').textContent='';$('dirPanel').textContent='';openDirector();}
+function closeDirector(){dirLogout();}
+function dirLogout(){sbSession=null;dirApplications=[];dirMessages=[];$('dirList').textContent='';$('dirPanel').textContent='';$('dirDash').hidden=true;$('dirLogin').hidden=false;$('dirScreen').hidden=true;dirAuthMode='login';}
 async function dirRenderAuth(){
   try{dirRegistrationAvailable=await authCall('/rest/v1/rpc/director_registration_available','POST',{});}
   catch(e){dirRegistrationAvailable=false;$('dirHint').textContent='Director registration status could not be checked. Apply the director security SQL update first.';}
@@ -4343,15 +4349,17 @@ function dirTab(tab){
     button('Save management contact details',contactCard,async()=>{
       const payload={whatsapp_number:wa.value.replace(/\D/g,''),support_email:em.value.trim().toLowerCase(),display_name:dn.value.trim(),whatsapp_greeting:gr.value.trim(),bank_name:bn.value.trim(),bank_account_name:ba.value.trim(),bank_account_number:bac.value.trim(),payment_instructions:pi.value.trim()};
       if(!payload.whatsapp_number||!payload.support_email||!payload.display_name){alert('Enter a WhatsApp number, valid support email and display name.');return;}
-      try{await sb('/rest/v1/rpc/mokel_director_save_settings','POST',{p_settings:payload});dirSettings={...dirSettings,...payload};alert('Management contact settings saved.');}catch(e){alert(e.message);}
+      try{await sb('/rest/v1/rpc/mokel_director_save_settings','POST',{p_settings:payload});dirSettings={...dirSettings,...payload};window.mokelDirectorWhatsApp=payload.whatsapp_number;window.mokelDirectorWhatsAppGreeting=payload.whatsapp_greeting||('Hello, I need assistance from '+payload.display_name+'.');const waLink=document.getElementById('mkWhats');if(waLink)waLink.href='https://wa.me/'+payload.whatsapp_number+'?text='+encodeURIComponent(window.mokelDirectorWhatsAppGreeting);alert('Management contact settings saved and the public WhatsApp contact has been updated.');}catch(e){alert(e.message);}
     });
     const c=card();el('h2','Director account settings',c);el('p','Manage the General Mokel director account. This account is separate from every school staff account.',c);
+    const oldp=el('input','',c);oldp.type='password';oldp.id='dirCurrentPassword';oldp.placeholder='Current password';
     const p1=el('input','',c);p1.type='password';p1.id='dirNewPassword';p1.placeholder='New password (at least 8 characters)';
     const p2=el('input','',c);p2.type='password';p2.id='dirConfirmPassword';p2.placeholder='Confirm new password';
     const status=el('p','',c);status.id='dirSettingsStatus';
-    button('Update password',c,async()=>{if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=e.message;}});
+    button('Update password',c,async()=>{if(!oldp.value){status.textContent='Enter your current password first.';return;}if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:oldp.value});await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});oldp.value='';p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':e.message;}});
+    const emailOld=el('input','',c);emailOld.type='password';emailOld.placeholder='Current password (required)';
     const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
-    button('Change email',c,async()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});status.textContent='A confirmation email has been sent to the new address. Open the link to confirm the change. Then sign in using the new email.';}catch(e){status.textContent=e.message;}});
+    button('Change email',c,async()=>{if(!emailOld.value){status.textContent='Enter your current password first.';return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});emailOld.value='';status.textContent='A confirmation email has been sent to the new address. Open the link to confirm the change. Then sign in using the new email.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':e.message;}});
   }
 
 }
@@ -4360,7 +4368,8 @@ function dirTab(tab){
 <script>
 function ensureSchoolSubscriptionPanel(){
   const host=document.getElementById('adminWorkspace');
-  if(!host||document.getElementById('mokelSchoolSubscriptionPanel'))return;
+  if(!host)return;
+  if(document.getElementById('mokelSchoolSubscriptionPanel'))return;
   const panel=document.createElement('section');
   panel.id='mokelSchoolSubscriptionPanel';panel.className='card';
   panel.style.cssText='margin:16px;padding:16px;border:1px solid #dbe3ef;border-radius:14px;background:#fff';
@@ -4370,9 +4379,20 @@ function ensureSchoolSubscriptionPanel(){
     '<label for="mokelPaymentEvidence">Payment evidence (image or PDF)</label><input id="mokelPaymentEvidence" type="file" accept="image/*,application/pdf">'+
     '<label for="mokelPaymentNote">Additional note (optional)</label><textarea id="mokelPaymentNote" rows="2" maxlength="500"></textarea>'+
     '<button type="button" class="public-btn public-btn-primary" id="mokelSubmitPayment">Submit payment evidence</button><p id="mokelPaymentMessage" role="status"></p></div><div id="mokelSchoolPaymentHistory"></div>';
-  host.insertBefore(panel,host.firstChild);
+  panel.style.display='none';host.appendChild(panel);
   panel.querySelector('#mokelSubmitPayment').onclick=submitSchoolPayment;
   loadSchoolSubscription().catch(e=>panel.querySelector('#mokelSubSummary').textContent=e.message);
+}
+function showSchoolPayments(button){
+  if(!staffOK){openStaffAuth();return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#adminWorkspace .nav-button').forEach(b=>b.classList.remove('active'));
+  if(button)button.classList.add('active');
+  const panel=document.getElementById('mokelSchoolSubscriptionPanel');
+  if(panel){panel.style.display='block';panel.scrollIntoView({block:'start',behavior:'smooth'});}
+  else{ensureSchoolSubscriptionPanel();setTimeout(()=>{const p=document.getElementById('mokelSchoolSubscriptionPanel');if(p){p.style.display='block';p.scrollIntoView({block:'start',behavior:'smooth'});}},50);}
+  const title=document.getElementById('pageTitle');if(title)title.textContent='Subscription & Payment';
+  document.getElementById('sidebar')?.classList.remove('open');
 }
 async function loadSchoolSubscription(){
   const panel=document.getElementById('mokelSchoolSubscriptionPanel');if(!panel)return;
@@ -4387,7 +4407,7 @@ async function loadSchoolSubscription(){
   panel.querySelector('#mokelSubSummary').textContent=r?
     'Plan: '+(r.plan||'Trial')+' • Status: '+(r.access_status||'Active')+' • Trial ends: '+(r.trial_ends||'Not set')+' • '+(r.days_remaining>=0?r.days_remaining+' trial day(s) remaining':'Trial period ended'):
     'Subscription details are not available yet.';
-  const payments=await staffAuthorizedCall('/rest/v1/mokel_payment_submissions?select=created_at,amount,reference,status,director_note&school_code=eq.'+encodeURIComponent(getCode())+'&order=created_at.desc');
+  const payments=await staffAuthorizedCall('/rest/v1/rpc/mokel_school_payment_history','POST',{p_code:getCode()});
   const history=panel.querySelector('#mokelSchoolPaymentHistory');history.textContent='';
   const h=document.createElement('h3');h.textContent='Payment submissions';history.appendChild(h);
   if(!payments.length){history.append('No payment submissions yet.');return;}
@@ -4451,48 +4471,53 @@ async function staffAuthorizedCall(path,method,body){
     }catch(refreshError){throw firstError;}
   }
 }
+async function verifyStaffCurrentPassword(password){
+  if(!password)throw new Error('Enter your current password first.');
+  const current=await staffAuthorizedCall('/auth/v1/user','GET');
+  const email=String(current.email||'').trim().toLowerCase();
+  if(!email)throw new Error('The current account email could not be verified. Sign in again.');
+  await authCall('/auth/v1/token?grant_type=password','POST',{email,password});
+  return email;
+}
 async function changeStaffPassword(){
-  const first=$('staffNewPassword').value,second=$('staffConfirmPassword').value,status=$('staffPasswordStatus');
+  const old=$('staffCurrentPassword').value,first=$('staffNewPassword').value,second=$('staffConfirmPassword').value,status=$('staffPasswordStatus');
   status.textContent='';
+  if(!old){status.textContent='Enter your current password first.';return;}
   if(first.length<8){status.textContent='Use a password with at least 8 characters.';return;}
   if(first!==second){status.textContent='The passwords do not match.';return;}
-  let auth;
-  try{auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');}catch(e){auth=null;}
-  if(!auth||!auth.access_token){status.textContent='Your sign-in session has expired. Please sign in again.';return;}
-  const button=document.querySelector('#settings button[onclick="changeStaffPassword()"]');
-  if(button)button.disabled=true;
-  status.textContent='Updating password…';
-  try{
-    await staffAuthorizedCall('/auth/v1/user','PUT',{password:first});
-    $('staffNewPassword').value='';$('staffConfirmPassword').value='';
-    status.textContent='Password updated successfully. Use the new password next time you sign in.';
-  }catch(e){status.textContent=e.message||'Password could not be updated. Please sign in again and retry.';}
+  const button=document.querySelector('#settings button[onclick="changeStaffPassword()"]');if(button)button.disabled=true;
+  status.textContent='Verifying current password…';
+  try{await verifyStaffCurrentPassword(old);await staffAuthorizedCall('/auth/v1/user','PUT',{password:first});
+    $('staffCurrentPassword').value='';$('staffNewPassword').value='';$('staffConfirmPassword').value='';status.textContent='Password updated successfully.';
+  }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':(e.message||'Password could not be updated.');}
   finally{if(button)button.disabled=false;}
 }
 async function changeStaffEmail(){
-  const email=$('staffNewEmail').value.trim().toLowerCase(),status=$('staffEmailStatus');
+  const email=$('staffNewEmail').value.trim().toLowerCase(),old=$('staffEmailCurrentPassword').value,status=$('staffEmailStatus');
   status.textContent='';
+  if(!old){status.textContent='Enter your current password first.';return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Enter a valid email address.';return;}
   const button=document.querySelector('#settings button[onclick="changeStaffEmail()"]');
   if(button)button.disabled=true;
   status.textContent='Submitting email change…';
   try{
     const current=await staffAuthorizedCall('/auth/v1/user','GET');
+    await verifyStaffCurrentPassword(old);
     if((current.email||'').trim().toLowerCase()===email){status.textContent='This is already the email address on your account.';return;}
-    await staffAuthorizedCall('/auth/v1/user','PUT',{email});
+    await staffAuthorizedCall('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email});
     status.textContent='A confirmation message has been sent. Open it and confirm the new email address. Your current login email remains active until confirmation is completed.';
-    $('staffNewEmail').value='';
-  }catch(e){status.textContent=e.message||'The email address could not be updated. Please try again.';}
+    $('staffNewEmail').value='';$('staffEmailCurrentPassword').value='';
+  }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':(e.message||'The email address could not be updated. Please try again.');}
   finally{if(button)button.disabled=false;}
 }
 function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
 function staffShow(mode){
   staffMode=mode;staffSay('');$('staffPass').value='';
-  const T={login:['School staff sign in','Sign in','Create an account'],signup:['Create school account','Create account','I have an account'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel']}[mode];
+  const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel']}[mode];
   $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
   $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':'';
   $('staffEmailBox').hidden=mode==='reset';$('staffPassBox').hidden=mode==='forgot';
-  $('staffGoogle').hidden=mode==='forgot'||mode==='reset';$('staffForgot').hidden=mode!=='login';
+  $('staffGoogle').hidden=mode!=='login';$('staffForgot').hidden=mode!=='login';$('staffSwitch').hidden=mode==='login'&&localStorage.getItem('mokel_staff_activated:'+getCode())==='1';
 }
 function openStaffAuth(mode='login'){staffShow(mode);openPublicModal('staffAuthModal');}
 let resetToken='';
@@ -4518,7 +4543,7 @@ $('staffGo').onclick=async()=>{
       }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
         staffSay('An account with this email may already exist. Please sign in or use Forgot password? if you cannot remember your password.');
       }else{
-        staffShow('login');$('staffSwitch').hidden=true;
+        staffShow('login');$('staffSwitch').hidden=true;localStorage.setItem('mokel_staff_activated:'+getCode(),'1');
         staffSay('Account created. Please check your email and click the confirmation link. After confirmation, return here and sign in with your email and password.');
       }
     }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
@@ -4569,10 +4594,10 @@ async function staffEnter(session){
   if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
   sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
   if(changed){sessionStorage.setItem('mokel_enter','1');location.href=siteURL();return;}
-  staffOK=true;$('staffSwitch').hidden=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();setTimeout(ensureSchoolSubscriptionPanel,0);
+  staffOK=true;localStorage.setItem('mokel_staff_activated:'+code,'1');$('staffSwitch').hidden=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();
 }
 const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
-openAdministratorWorkspace=function(){if(staffOK){const result=openWorkspaceNow();setTimeout(ensureSchoolSubscriptionPanel,0);return result;}openStaffAuth();};
+openAdministratorWorkspace=function(){if(staffOK){return openWorkspaceNow();}openStaffAuth();};
 administratorLogout=async function(){
   if(!confirm('Log out of the school administrator workspace?'))return;
   const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
@@ -4670,7 +4695,7 @@ openSchoolRoleLogin=function(role){
     window.mokelSchoolCode=saved.code;
     staffOK=true;
     startStaffHeartbeat();
-    openAdministratorWorkspace();setTimeout(ensureSchoolSubscriptionPanel,0);
+    openAdministratorWorkspace();
   }
 })();
 // Accessible show/hide controls for every password field, including fields added later.
@@ -4697,7 +4722,7 @@ openSchoolRoleLogin=function(role){
     if(!r.ok)return;
     const c=await r.json();
     if(c.support_email)document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+c.support_email;});
-    const wa=document.getElementById('mkWhats'),number=String(c.whatsapp_number||'').replace(/\D/g,'');
+    const wa=document.getElementById('mkWhats'),number=String(c.whatsapp_number||'').replace(/\D/g,'');window.mokelDirectorWhatsApp=number;window.mokelDirectorWhatsAppGreeting=c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.');
     if(wa&&number){wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.'));wa.target='_blank';}
     if(wa&&c.display_name)wa.setAttribute('aria-label','WhatsApp '+c.display_name);
   }catch(e){/* Existing fallback contact remains available. */}

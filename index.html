@@ -267,6 +267,17 @@ td{background:white}
 .school-logo-mini{width:54px;height:54px;object-fit:contain;border-radius:0;background:transparent;border:0;padding:0;margin:0;display:block;box-shadow:none;filter:none;opacity:1}
 .school-theme-preview{height:12px;border-radius:8px;margin-top:8px}
 
+
+/* Mokel Assessment Hub management update */
+#dirScreen>header{background:var(--primary,#173b70);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:0 0 14px 14px;}
+#dirScreen>header button{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:9px 12px;}
+#dirScreen>header button.alt{background:transparent;color:#fff;}
+.mokel-password-eye{line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:34px;font-family:Arial,sans-serif!important;font-size:20px!important;}
+.dir-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.dir-settings-grid label,.dir-payment-form label{display:block;font-weight:600;margin:8px 0 4px;}
+.dir-settings-grid input,.dir-settings-grid textarea,.dir-payment-form input,.dir-payment-form textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;}
+.dir-school-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+@media(max-width:600px){#dirScreen>header{align-items:flex-start;flex-direction:column;}#dirScreen>header span:last-child{display:flex;flex-wrap:wrap;}}
 </style>
 </head>
 <body>
@@ -990,6 +1001,7 @@ td{background:white}
 <script>
 
 /* PUBLIC MOKEL WEBSITE NAVIGATION */
+document.addEventListener('DOMContentLoaded',()=>{const y=document.getElementById('publicYear');if(y)y.textContent=String(new Date().getFullYear());});
 function togglePublicMenu(){
   const links=document.getElementById("publicNavLinks");
   const menu=document.querySelector(".public-menu");
@@ -4111,11 +4123,11 @@ window.addEventListener('submit',async function(event){
 </style>
 <div id="dirScreen" hidden><header><span>✦ MOKEL ASSESSMENT HUB · DIRECTOR</span><span><button type="button" onclick="refresh().then(()=>dirTab('overview')).catch(dirFail)">↻ Refresh</button><button type="button" onclick="dirLogout()">Log out</button><button type="button" class="alt" onclick="closeDirector()">Close</button></span></header><main>
 <form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
-<div id="dirDash" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="settings" onclick="dirTab('settings')">⚙ Settings</button></div><hr><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
+<div id="dirDash" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="settings" onclick="dirTab('settings')">⚙ Settings</button></div><hr><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
 const NAMES={new:'New',contacted:'Contacted',needs_correction:'Needs correction',approved:'Approved',rejected:'Rejected'};
-let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='';
+let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='',dirPaymentRows=[],dirSettings={};
 async function openDirector(){
   $('dirScreen').hidden=false;$('dirDash').hidden=!sbSession;$('dirLogin').hidden=!!sbSession;$('dirHint').textContent='';
   if(sbSession)dirTab('overview');else{dirAuthMode='login';await dirRenderAuth();}
@@ -4141,7 +4153,7 @@ async function dirAuthSubmit(){
     else if(dirAuthMode==='signup'){
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
       await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email,p_setup_key:$('dirSetupKey').value.trim()});localStorage.setItem('mokel_director_signup','1');
-      const d=await authCall('/auth/v1/signup?redirect_to='+encodeURIComponent(siteURL()),'POST',{email,password});
+      const d=await authCall('/auth/v1/signup?redirect_to='+encodeURIComponent(siteURL()),'POST',{email,password,options:{emailRedirectTo:siteURL()}});
       if(d.access_token){sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();}
       else{$('dirHint').textContent='Director registration started. Confirm the email address, then return and sign in. The registration option will be disabled once the director account is claimed.';dirAuthMode='login';await dirRenderAuth();}
     }else{
@@ -4167,7 +4179,8 @@ async function dirGoogleSignIn(){
   catch(e){$('dirHint').textContent=e.message;}
 }
 async function refresh(){
-  [dirApplications,dirMessages]=await Promise.all([sb('/rest/v1/applications?select=*&order=created_at.desc'),sb('/rest/v1/feedback?select=*&order=created_at.desc')]);
+  [dirApplications,dirMessages,dirPaymentRows]=await Promise.all([sb('/rest/v1/applications?select=*&order=created_at.desc'),sb('/rest/v1/feedback?select=*&order=created_at.desc'),sb('/rest/v1/mokel_payment_submissions?select=*&order=created_at.desc')]);
+  try{const x=await sb('/rest/v1/mokel_director_settings?select=*&singleton_id=eq.1');dirSettings=x[0]||{};}catch(e){dirSettings={};}
 }
 function dirFail(e){if(/jwt|token|401/i.test(e.message)){dirLogout();$('dirHint').textContent='Your session ended. Sign in again.';}else alert(e.message);}
 function load(){dirRows=readApps();draw();}
@@ -4178,9 +4191,11 @@ function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.t
 function button(text,parent,fn,cls){const b=el('button',text,parent,cls);b.type='button';b.onclick=fn;return b;}
 function link(text,href,parent){const a=el('a',text,parent,'b');a.href=href;a.target='_blank';a.rel='noopener';}
 function contact(r,box,label,text){
-  let p=r.phone.replace(/\D/g,'');if(p.startsWith('0'))p='234'+p.slice(1);
-  link('WhatsApp '+label,'https://wa.me/'+p+'?text='+encodeURIComponent(text),box);
-  link('Email '+label,'mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent('Your Mokel application '+r.reference)+'&body='+encodeURIComponent(text),box);
+  let p=String((dirSettings||{}).whatsapp_number||'').replace(/\D/g,'');
+  if(!p){p=String(r.phone||'').replace(/\D/g,'');if(p.startsWith('0'))p='234'+p.slice(1);}
+  if(p)link(((dirSettings||{}).display_name||'Mokel Assessment Hub')+' WhatsApp '+label,'https://wa.me/'+p+'?text='+encodeURIComponent(((dirSettings||{}).whatsapp_greeting)||'Hello, I need assistance from Mokel Assessment Hub.')+'%0A%0A'+encodeURIComponent(text),box);
+  const mail=(dirSettings||{}).support_email||'hello@mokel.com';
+  link('Email '+label,'mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Your Mokel application '+(r.reference||''))+'&body='+encodeURIComponent(text),box);
 }
 function newCode(name){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',x=crypto.getRandomValues(new Uint32Array(6));return (name.replace(/[^a-z]/gi,'').slice(0,4)||'SCH').toUpperCase()+'-'+[...x].map(n=>a[n%a.length]).join('');}
 function draw(){
@@ -4223,7 +4238,8 @@ function dirTab(tab){
   document.querySelectorAll('#dirTabs button').forEach(b=>b.classList.toggle('alt',b.dataset.t!==tab));
   $('dirApps').hidden=tab!=='apps';const box=$('dirPanel');box.hidden=tab==='apps';box.textContent='';if(tab==='apps'){load();return;}
   const schools=readApps().filter(r=>r.status==='approved'),feed=readFeed(),today=new Date().toISOString().slice(0,10);
-  const stateOf=r=>r.last_used&&Date.now()-new Date(r.last_used)<30*864e5?'Active':'Dormant';
+  const dormancyDays=Number(dirSettings.dormancy_days)||60;
+  const stateOf=r=>{const last=r.last_used||r.last_used_at;return last&&Date.now()-new Date(last)<dormancyDays*864e5?'Active':'Dormant';};
   const card=()=>el('div','',box,'card'),money=n=>'₦'+Number(n||0).toLocaleString();
   if(tab==='overview'){
     const got=schools.reduce((a,r)=>a+(Number(r.received)||0),0),cost=Number(localStorage.getItem(COST_KEY))||0;
@@ -4232,19 +4248,69 @@ function dirTab(tab){
     const i=el('input','',c);i.type='number';i.min=0;i.value=cost||'';i.onchange=()=>{localStorage.setItem(COST_KEY,i.value);dirTab('overview');};
   }
   if(tab==='schools'){
+    const sc=card();el('h3','School dormancy settings',sc);
+    el('p','Schools with no recorded activity for the configured period are flagged as dormant. Detection does not automatically pause or delete a school.',sc);
+    const dorm=el('input','',sc);dorm.type='number';dorm.min='1';dorm.max='3650';dorm.value=Number(dirSettings.dormancy_days)||60;
+    button('Save dormancy period',sc,async()=>{try{await sb('/rest/v1/mokel_director_settings?singleton_id=eq.1','PATCH',{dormancy_days:Number(dorm.value)});dirSettings.dormancy_days=Number(dorm.value);alert('Dormancy period saved.');dirTab('schools');}catch(e){alert(e.message);}});
+    const period=Number(dirSettings.dormancy_days)||60;
     if(!schools.length)el('p','No approved schools yet.',box);
-    schools.forEach(r=>{const c=card();el('h3',r.school_name,c);el('span',stateOf(r),c,'tag');
-      el('p','Code '+r.school_code+' • Last used: '+(r.last_used?new Date(r.last_used).toLocaleDateString():'never')+' • Trial ends '+r.trial_ends+' • '+(r.paid?'Paid':'Not paid'),c);
-      el('p','Plan',c);const sel=el('select','',c);['Trial','Normal','Medium','Premium','Social'].forEach(p=>sel.add(new Option(p,p)));sel.value=r.plan||'Trial';sel.onchange=()=>save(r.id,{plan:sel.value});
-      el('p','Total money received (₦)',c);const i=el('input','',c);i.type='number';i.min=0;i.value=r.received||'';i.onchange=()=>save(r.id,{received:Number(i.value),paid:Number(i.value)>0}).then(()=>dirTab('schools'));
-      contact(r,c,'school','Hello '+r.contact_name+', this is Mokel checking on '+r.school_name+'.');});
+    schools.forEach(r=>{
+      const c=card(),last=r.last_used||r.last_used_at;
+      const dormant=!last||Date.now()-new Date(last).getTime()>=period*864e5;
+      el('h3',r.school_name,c);el('span',r.paused?'Paused':dormant?'Dormant':'Active',c,'tag');
+      el('p','Code '+r.school_code+' • Last activity: '+(last?new Date(last).toLocaleDateString():'No activity recorded')+' • Trial ends '+(r.trial_ends||'not set')+' • '+(r.paid?'Paid':'Not paid'),c);
+      el('p','Plan',c);const sel=el('select','',c);['Trial','Normal','Medium','Premium'].forEach(p=>sel.add(new Option(p,p)));sel.value=r.plan||'Trial';sel.onchange=()=>save(r.id,{plan:sel.value});
+      const actions=el('div','',c,'dir-school-actions');
+      button(r.paused?'Reactivate school':'Pause school',actions,async()=>{
+        const reason=prompt(r.paused?'Reason for reactivation (optional):':'Reason for pausing this school (e.g. outstanding payment):',r.pause_reason||'');
+        if(reason===null)return;
+        if(await save(r.id,{paused:!r.paused,pause_reason:reason,paused_at:r.paused?null:new Date().toISOString()}))dirTab('schools');
+      },'alt');
+      button('Remove school',actions,async()=>{
+        if(!confirm('Permanently remove this school application record? Browser-stored student and assessment data on devices will not be erased.'))return;
+        try{await sb('/rest/v1/rpc/mokel_remove_school','POST',{p_school_code:r.school_code});await refresh();dirTab('schools');}catch(e){dirFail(e);}
+      },'alt');
+      contact(r,c,'school','Hello '+r.contact_name+', this is Mokel Assessment Hub checking on '+r.school_name+'.');
+    });
   }
   if(tab==='feedback'){
     if(!feed.length)el('p','No complaints or suggestions yet.',box);
     feed.forEach(f=>{const c=card();el('h3',f.type+' • '+f.school,c);el('p',f.body,c);el('p',new Date(f.created_at).toLocaleString()+' • '+(f.phone||'no phone')+(f.done?' • Resolved':''),c);
       button(f.done?'Reopen':'Mark resolved',c,async()=>{await save(f.id,{done:!f.done},'feedback');dirTab('feedback');});});
   }
+  if(tab==='payments'){
+    if(!dirPaymentRows.length)el('p','No payment submissions have been received.',box);
+    dirPaymentRows.forEach(p=>{
+      const c=card();el('h3',p.school_name||p.school_code,c);el('span',p.status||'pending',c,'tag');
+      el('p','₦'+Number(p.amount||0).toLocaleString()+' • '+(p.reference||'No reference')+' • '+new Date(p.created_at).toLocaleString(),c);
+      if(p.note)el('p',p.note,c);
+      if(p.evidence_path){const a=el('a','Open payment evidence',c,'b');a.href=SB_URL+'/storage/v1/object/authenticated/mokel-payment-evidence/'+p.evidence_path;a.target='_blank';a.rel='noopener';}
+      if(p.status==='pending'){
+        const note=el('textarea','',c);note.placeholder='Director note (required when rejecting)';
+        button('Approve payment',c,async()=>{try{await sb('/rest/v1/rpc/mokel_review_payment','POST',{p_payment_id:p.id,p_approve:true,p_note:note.value});await refresh();dirTab('payments');}catch(e){alert(e.message);}});
+        button('Reject payment',c,async()=>{if(!note.value.trim()){alert('Enter a reason for rejection.');return;}try{await sb('/rest/v1/rpc/mokel_review_payment','POST',{p_payment_id:p.id,p_approve:false,p_note:note.value});await refresh();dirTab('payments');}catch(e){alert(e.message);}},'alt');
+      }
+    });
+  }
   if(tab==='settings'){
+    const cfg=dirSettings||{};
+    const contactCard=card();el('h2','Mokel management contact settings',contactCard);
+    el('p','These details are shared across school portals. Changes do not require editing or redeploying the website.',contactCard);
+    const grid=el('div','',contactCard,'dir-settings-grid');
+    const field=(label,id,value,type='text')=>{const w=el('div','',grid);el('label',label,w);const i=el('input','',w);i.id=id;i.type=type;i.value=value||'';return i;};
+    const wa=field('Official WhatsApp number (with country code)','dirSupportWhatsApp',cfg.whatsapp_number);
+    const em=field('Management / support email','dirSupportEmail',cfg.support_email,'email');
+    const dn=field('Display name inside Mokel','dirSupportName',cfg.display_name||'Mokel Assessment Hub');
+    const gr=field('Pre-filled WhatsApp greeting','dirSupportGreeting',cfg.whatsapp_greeting||'Hello, I need assistance from Mokel Assessment Hub.');
+    const bn=field('Official bank name','dirBankName',cfg.bank_name);
+    const ba=field('Bank account name','dirBankAccountName',cfg.bank_account_name);
+    const bac=field('Bank account number','dirBankAccountNumber',cfg.bank_account_number);
+    const pi=field('Payment instructions / package fee details','dirPaymentInstructions',cfg.payment_instructions);
+    button('Save management contact details',contactCard,async()=>{
+      const payload={whatsapp_number:wa.value.replace(/\D/g,''),support_email:em.value.trim().toLowerCase(),display_name:dn.value.trim(),whatsapp_greeting:gr.value.trim(),bank_name:bn.value.trim(),bank_account_name:ba.value.trim(),bank_account_number:bac.value.trim(),payment_instructions:pi.value.trim()};
+      if(!payload.whatsapp_number||!payload.support_email||!payload.display_name){alert('Enter a WhatsApp number, valid support email and display name.');return;}
+      try{await sb('/rest/v1/mokel_director_settings?singleton_id=eq.1','PATCH',payload);dirSettings={...dirSettings,...payload};alert('Management contact settings saved.');}catch(e){alert(e.message);}
+    });
     const c=card();el('h2','Director account settings',c);el('p','Manage the General Mokel director account. This account is separate from every school staff account.',c);
     const p1=el('input','',c);p1.type='password';p1.id='dirNewPassword';p1.placeholder='New password (at least 8 characters)';
     const p2=el('input','',c);p2.type='password';p2.id='dirConfirmPassword';p2.placeholder='Confirm new password';
@@ -4256,6 +4322,67 @@ function dirTab(tab){
 
 }
 </script>
+
+<script>
+function ensureSchoolSubscriptionPanel(){
+  const host=document.getElementById('adminWorkspace');
+  if(!host||document.getElementById('mokelSchoolSubscriptionPanel'))return;
+  const panel=document.createElement('section');
+  panel.id='mokelSchoolSubscriptionPanel';panel.className='card';
+  panel.style.cssText='margin:16px;padding:16px;border:1px solid #dbe3ef;border-radius:14px;background:#fff';
+  panel.innerHTML='<h2>Subscription &amp; Payment</h2><p id="mokelSubSummary">Loading subscription information…</p><div id="mokelBankDetails"></div>'+
+    '<div class="dir-payment-form"><label for="mokelPaymentAmount">Amount paid (₦)</label><input id="mokelPaymentAmount" type="number" min="1" step="1" placeholder="Enter amount transferred">'+
+    '<label for="mokelPaymentReference">Transfer reference / narration</label><input id="mokelPaymentReference" maxlength="120" placeholder="Bank transfer reference">'+
+    '<label for="mokelPaymentEvidence">Payment evidence (image or PDF)</label><input id="mokelPaymentEvidence" type="file" accept="image/*,application/pdf">'+
+    '<label for="mokelPaymentNote">Additional note (optional)</label><textarea id="mokelPaymentNote" rows="2" maxlength="500"></textarea>'+
+    '<button type="button" class="public-btn public-btn-primary" id="mokelSubmitPayment">Submit payment evidence</button><p id="mokelPaymentMessage" role="status"></p></div><div id="mokelSchoolPaymentHistory"></div>';
+  host.insertBefore(panel,host.firstChild);
+  panel.querySelector('#mokelSubmitPayment').onclick=submitSchoolPayment;
+  loadSchoolSubscription().catch(e=>panel.querySelector('#mokelSubSummary').textContent=e.message);
+}
+async function loadSchoolSubscription(){
+  const panel=document.getElementById('mokelSchoolSubscriptionPanel');if(!panel)return;
+  const rows=await staffAuthorizedCall('/rest/v1/rpc/mokel_school_subscription','POST',{p_code:getCode()});
+  const r=Array.isArray(rows)?rows[0]:rows;
+  const settings=await staffAuthorizedCall('/rest/v1/rpc/mokel_school_payment_instructions','POST',{});
+  const bank=panel.querySelector('#mokelBankDetails');bank.textContent='';
+  const bh=document.createElement('h3');bh.textContent='Official payment details';bank.appendChild(bh);
+  if(settings&&settings.bank_account_number){
+    [ 'Bank: '+(settings.bank_name||''),'Account name: '+(settings.bank_account_name||''),'Account number: '+settings.bank_account_number,settings.payment_instructions||'' ].filter(Boolean).forEach(t=>{const d=document.createElement('p');d.textContent=t;bank.appendChild(d);});
+  }else{const d=document.createElement('p');d.textContent='Payment account details will be provided by Mokel Assessment Hub management during school verification.';bank.appendChild(d);}
+  panel.querySelector('#mokelSubSummary').textContent=r?
+    'Plan: '+(r.plan||'Trial')+' • Status: '+(r.access_status||'Active')+' • Trial ends: '+(r.trial_ends||'Not set')+' • '+(r.days_remaining>=0?r.days_remaining+' trial day(s) remaining':'Trial period ended'):
+    'Subscription details are not available yet.';
+  const payments=await staffAuthorizedCall('/rest/v1/mokel_payment_submissions?select=created_at,amount,reference,status,director_note&school_code=eq.'+encodeURIComponent(getCode())+'&order=created_at.desc');
+  const history=panel.querySelector('#mokelSchoolPaymentHistory');history.textContent='';
+  const h=document.createElement('h3');h.textContent='Payment submissions';history.appendChild(h);
+  if(!payments.length){history.append('No payment submissions yet.');return;}
+  payments.forEach(p=>{const d=document.createElement('p');d.textContent=new Date(p.created_at).toLocaleString()+' • ₦'+Number(p.amount).toLocaleString()+' • '+p.status+(p.director_note?' • '+p.director_note:'');history.appendChild(d);});
+}
+async function submitSchoolPayment(){
+  const panel=document.getElementById('mokelSchoolSubscriptionPanel');
+  const amount=Number(panel.querySelector('#mokelPaymentAmount').value),ref=panel.querySelector('#mokelPaymentReference').value.trim();
+  const file=panel.querySelector('#mokelPaymentEvidence').files[0],note=panel.querySelector('#mokelPaymentNote').value.trim(),msg=panel.querySelector('#mokelPaymentMessage');
+  msg.textContent='';
+  if(!(amount>0)){msg.textContent='Enter the amount transferred.';return;}
+  if(!ref){msg.textContent='Enter the transfer reference or narration.';return;}
+  if(!file){msg.textContent='Please attach your payment receipt or transfer evidence.';return;}
+  if(file.size>8*1024*1024){msg.textContent='The evidence file must not exceed 8 MB.';return;}
+  try{
+    msg.textContent='Uploading evidence…';
+    const auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');
+    const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    const path=getCode()+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+    const up=await fetch(SB_URL+'/storage/v1/object/mokel-payment-evidence/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+auth.access_token,'x-upsert':'false','Content-Type':file.type||'application/octet-stream'},body:file});
+    if(!up.ok)throw new Error((await up.text())||'Evidence upload failed.');
+    await staffAuthorizedCall('/rest/v1/rpc/mokel_submit_payment','POST',{p_code:getCode(),p_amount:amount,p_reference:ref,p_evidence_path:path,p_note:note});
+    msg.textContent='Payment evidence submitted. Mokel management will review it and update your subscription status.';
+    panel.querySelector('#mokelPaymentAmount').value='';panel.querySelector('#mokelPaymentReference').value='';panel.querySelector('#mokelPaymentEvidence').value='';panel.querySelector('#mokelPaymentNote').value='';
+    await loadSchoolSubscription();
+  }catch(e){msg.textContent=e.message||'Payment evidence could not be submitted.';}
+}
+</script>
+
 <div class="public-modal-backdrop" id="staffAuthModal" role="dialog" aria-modal="true" aria-labelledby="staffTitle"><div class="public-modal">
   <h2 id="staffTitle">School staff sign in</h2><p id="staffHelp"></p>
   <div class="public-form-grid" style="margin-top:12px">
@@ -4351,7 +4478,7 @@ $('staffGo').onclick=async()=>{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='signup'){
       await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
-      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password});
+      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password,options:{emailRedirectTo:siteURL()}});
       if(d.access_token){
         await staffEnter(d);
       }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
@@ -4408,10 +4535,10 @@ async function staffEnter(session){
   if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
   sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
   if(changed){sessionStorage.setItem('mokel_enter','1');location.href=siteURL();return;}
-  staffOK=true;$('staffSwitch').hidden=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();
+  staffOK=true;$('staffSwitch').hidden=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();setTimeout(ensureSchoolSubscriptionPanel,0);
 }
 const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
-openAdministratorWorkspace=function(){if(staffOK)return openWorkspaceNow();openStaffAuth();};
+openAdministratorWorkspace=function(){if(staffOK){const result=openWorkspaceNow();setTimeout(ensureSchoolSubscriptionPanel,0);return result;}openStaffAuth();};
 administratorLogout=async function(){
   if(!confirm('Log out of the school administrator workspace?'))return;
   const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
@@ -4509,7 +4636,7 @@ openSchoolRoleLogin=function(role){
     window.mokelSchoolCode=saved.code;
     staffOK=true;
     startStaffHeartbeat();
-    openAdministratorWorkspace();
+    openAdministratorWorkspace();setTimeout(ensureSchoolSubscriptionPanel,0);
   }
 })();
 // Accessible show/hide controls for every password field, including fields added later.
@@ -4519,8 +4646,8 @@ openSchoolRoleLogin=function(role){
       if(input.dataset.eyeToggleReady)return;input.dataset.eyeToggleReady='1';
       const wrap=document.createElement('span');wrap.className='mokel-password-wrap';wrap.style.cssText='position:relative;display:block;width:100%';
       input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='48px';
-      const b=document.createElement('button');b.type='button';b.className='mokel-password-eye';b.setAttribute('aria-label','Show password');b.textContent='◉';b.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:7px 10px;margin:0;background:transparent!important;color:#475569!important;border:0;box-shadow:none!important;font-size:17px;cursor:pointer';
-      b.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.textContent=show?'◎':'◉';});wrap.appendChild(b);
+      const b=document.createElement('button');b.type='button';b.className='mokel-password-eye';b.setAttribute('aria-label','Show password');b.textContent='👁';b.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:7px 10px;margin:0;background:transparent!important;color:#475569!important;border:0;box-shadow:none!important;font-size:17px;cursor:pointer';
+      b.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.textContent=show?'◉':'👁';});wrap.appendChild(b);
     });
   }
   attachPasswordToggles(document);
@@ -4528,5 +4655,29 @@ openSchoolRoleLogin=function(role){
 })();
 </script>
 <div id="printResultSlip style="display:none"></div>
+
+<script>
+(async function loadMokelPublicContact(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/mokel_public_contact_settings',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
+    if(!r.ok)return;
+    const c=await r.json();
+    if(c.support_email)document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+c.support_email;});
+    const wa=document.getElementById('mkWhats'),number=String(c.whatsapp_number||'').replace(/\D/g,'');
+    if(wa&&number){wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.'));wa.target='_blank';}
+    if(wa&&c.display_name)wa.setAttribute('aria-label','WhatsApp '+c.display_name);
+  }catch(e){/* Existing fallback contact remains available. */}
+})();
+const mokelOriginalSchoolRoleLogin=window.openSchoolRoleLogin;
+window.openSchoolRoleLogin=async function(role){
+  if(role==='administrator'){closePublicModal('schoolRoleModal');openAdministratorWorkspace();return;}
+  try{
+    const allowed=await authCall('/rest/v1/rpc/mokel_school_access_allowed','POST',{p_code:getCode()});
+    if(allowed!==true){showToast('This school portal is temporarily unavailable. Please contact Mokel Assessment Hub management.');return;}
+  }catch(e){showToast('School access could not be verified. Please check your connection and try again.');return;}
+  return mokelOriginalSchoolRoleLogin(role);
+};
+</script>
+
 </body>
 </html>

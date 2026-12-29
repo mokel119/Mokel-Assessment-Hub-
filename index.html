@@ -4089,36 +4089,82 @@ window.addEventListener('submit',async function(event){
 },true);
 </script>
 <style>
-#dirScreen{position:fixed;inset:0;z-index:1000;overflow:auto;background:#f7f5ff;color:#241642;font-family:Arial,sans-serif}
+#dirScreen{position:fixed;inset:0;z-index:1000;overflow:auto;background:linear-gradient(135deg,#edf4ff 0%,#f6efff 48%,#fff4e8 100%);color:#172554;font-family:Arial,sans-serif}
 #dirScreen [hidden],#dirScreen[hidden]{display:none!important}
-#dirScreen header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid #e6e0f5;color:#5b33b0;font-size:20px;font-weight:bold}
-#dirScreen main{max-width:800px;margin:0 auto;padding:14px}
-#dirScreen .card{background:#fff;border:1px solid #e6e0f5;border-radius:14px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
-#dirScreen input,#dirScreen textarea,#dirScreen select{width:100%;box-sizing:border-box;padding:11px;margin:5px 0;border:1px solid #cfc5ea;border-radius:9px;font:14px Arial}
-#dirScreen button,#dirScreen a.b{display:inline-block;background:#5b33b0;color:#fff;border:0;border-radius:9px;padding:10px 13px;margin:3px;font:bold 13px Arial;text-decoration:none;cursor:pointer}
-#dirScreen .alt{background:#ede7fb;color:#5b33b0}
-#dirScreen .tag{background:#ffb547;border-radius:20px;padding:3px 9px;font-size:12px}
+#dirScreen header{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:16px 20px;background:linear-gradient(110deg,#172554,#4f46e5 58%,#9333ea);color:#fff;font-size:20px;font-weight:bold;box-shadow:0 5px 20px #1e1b4b25}
+#dirScreen main{max-width:1120px;margin:0 auto;padding:18px}
+#dirScreen .card{background:#fff;border:1px solid #dbeafe;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #1e3a8a0d;overflow-wrap:anywhere}
+#dirScreen input,#dirScreen textarea,#dirScreen select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #c7d2fe;border-radius:10px;font:14px Arial;background:#fff;color:#172554}
+#dirScreen button,#dirScreen a.b{display:inline-block;background:linear-gradient(110deg,#4f46e5,#7c3aed);color:#fff;border:0;border-radius:10px;padding:11px 15px;margin:4px;font:bold 13px Arial;text-decoration:none;cursor:pointer;box-shadow:0 4px 10px #4f46e51c}
+#dirScreen button.alt{background:#e0e7ff;color:#3730a3;box-shadow:none}
+#dirScreen .tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold}
+#dirScreen #dirTabs{display:flex;gap:7px;flex-wrap:wrap;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:15px}
+#dirScreen #dirTabs button{background:#eef2ff;color:#3730a3;box-shadow:none}
+#dirScreen #dirTabs button[aria-current="page"]{background:linear-gradient(110deg,#4f46e5,#7c3aed);color:white}
+#dirScreen .dir-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:12px 0}
+#dirScreen .dir-stat{border-radius:16px;padding:17px;color:white;background:linear-gradient(135deg,#2563eb,#4f46e5)}
+#dirScreen .dir-stat:nth-child(4n+2){background:linear-gradient(135deg,#059669,#0d9488)}#dirScreen .dir-stat:nth-child(4n+3){background:linear-gradient(135deg,#ea580c,#f59e0b)}#dirScreen .dir-stat:nth-child(4n+4){background:linear-gradient(135deg,#9333ea,#c026d3)}
+#dirScreen .dir-stat strong{display:block;font-size:27px;margin-top:8px}
+#dirScreen .dir-auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#dirScreen .dir-google{background:#fff!important;color:#1f2937!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+@media(max-width:600px){#dirScreen main{padding:10px}#dirScreen header{padding:12px;font-size:17px}#dirScreen header span:last-child{display:flex;flex-wrap:wrap}}
 </style>
-<div id="dirScreen" hidden><header><span>MOKEL Director</span><span><button type="button" onclick="refresh().then(()=>dirTab('overview')).catch(dirFail)">Refresh</button><button type="button" onclick="dirLogout()">Log out</button><button type="button" onclick="closeDirector()">Close</button></span></header><main>
-<form id="dirLogin" class="card" onsubmit="dirSignIn();return false"><h2>Director sign in</h2><p id="dirHint" role="alert"></p><input id="dirEmail" type="email" placeholder="Email" autocomplete="username" required><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required><button>Sign in</button></form>
-<div id="dirDash" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button></div><hr><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
+<div id="dirScreen" hidden><header><span>✦ MOKEL ASSESSMENT HUB · DIRECTOR</span><span><button type="button" onclick="refresh().then(()=>dirTab('overview')).catch(dirFail)">↻ Refresh</button><button type="button" onclick="dirLogout()">Log out</button><button type="button" class="alt" onclick="closeDirector()">Close</button></span></header><main>
+<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
+<div id="dirDash" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="settings" onclick="dirTab('settings')">⚙ Settings</button></div><hr><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
 const NAMES={new:'New',contacted:'Contacted',needs_correction:'Needs correction',approved:'Approved',rejected:'Rejected'};
-let dirRows=[],dirFilter='new';
-function openDirector(){
+let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='';
+async function openDirector(){
   $('dirScreen').hidden=false;$('dirDash').hidden=!sbSession;$('dirLogin').hidden=!!sbSession;$('dirHint').textContent='';
-  if(sbSession)dirTab('overview');
+  if(sbSession)dirTab('overview');else{dirAuthMode='login';await dirRenderAuth();}
 }
 function closeDirector(){$('dirScreen').hidden=true;}
 function dirLogout(){sbSession=null;dirApplications=[];dirMessages=[];$('dirList').textContent='';$('dirPanel').textContent='';openDirector();}
-async function dirSignIn(){
-  $('dirHint').textContent='Signing in…';
+async function dirRenderAuth(){
+  try{dirRegistrationAvailable=await authCall('/rest/v1/rpc/director_registration_available','POST',{});}
+  catch(e){dirRegistrationAvailable=false;$('dirHint').textContent='Director registration status could not be checked. Apply the director security SQL update first.';}
+  if(!dirRegistrationAvailable)dirAuthMode='login';
+  $('dirAuthTitle').textContent=dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
+  $('dirSubmit').textContent=dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
+  $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';$('dirSetupWrap').hidden=dirAuthMode!=='signup';
+  $('dirForgot').hidden=dirAuthMode!=='login';$('dirGoogle').hidden=dirAuthMode!=='login';
+  $('dirEmail').closest('label')?.toggleAttribute('hidden',dirAuthMode==='reset');$('dirEmail').hidden=dirAuthMode==='reset';
+  $('dirPasswordWrap').hidden=false;$('dirPass').required=true;$('dirPass').value='';$('dirPass').placeholder=dirAuthMode==='reset'?'New password (at least 8 characters)':'Password';
+}
+async function dirAuthSubmit(){
+  const email=$('dirEmail').value.trim().toLowerCase(),password=$('dirPass').value;
+  $('dirHint').textContent='Please wait…';$('dirSubmit').disabled=true;
   try{
-    sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email:$('dirEmail').value.trim(),password:$('dirPass').value});
-    if(await mokelCall('is_director',{})!==true){sbSession=null;throw new Error('This account is not a director.');}
-    $('dirPass').value='';await refresh();$('dirLogin').hidden=true;$('dirDash').hidden=false;dirTab('overview');
-  }catch(e){sbSession=null;$('dirHint').textContent=e.message;}
+    if(dirAuthMode==='reset'){if(password.length<8)throw new Error('Use at least 8 characters.');await authCall('/auth/v1/user','PUT',{password},dirResetToken);dirResetToken='';dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director password updated. Please sign in with the new password.';}
+    else if(dirAuthMode==='signup'){
+      if(password.length<8)throw new Error('Use a password with at least 8 characters.');
+      await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email,p_setup_key:$('dirSetupKey').value.trim()});localStorage.setItem('mokel_director_signup','1');
+      const d=await authCall('/auth/v1/signup?redirect_to='+encodeURIComponent(siteURL()),'POST',{email,password});
+      if(d.access_token){sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();}
+      else{$('dirHint').textContent='Director registration started. Confirm the email address, then return and sign in. The registration option will be disabled once the director account is claimed.';dirAuthMode='login';await dirRenderAuth();}
+    }else{
+      sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email,password});
+      await authCall('/rest/v1/rpc/director_claim','POST',{},sbSession.access_token);
+      await dirAfterLogin();
+    }
+  }catch(e){sbSession=null;$('dirHint').textContent=e.message||'Director sign-in failed.';}
+  finally{$('dirSubmit').disabled=false;}
+}
+async function dirAfterLogin(){
+  if(await mokelCall('is_director',{})!==true)throw new Error('This email is not registered as the General Mokel director.');
+  $('dirPass').value='';$('dirLogin').hidden=true;$('dirDash').hidden=false;await refresh();dirTab('overview');
+}
+async function dirForgotPassword(){
+  const email=$('dirEmail').value.trim().toLowerCase();if(!email){$('dirHint').textContent='Enter the director email address first.';return;}
+  try{const registered=await authCall('/rest/v1/rpc/director_email_registered','POST',{p_email:email});if(registered!==true){$('dirHint').textContent='This email is not registered as the General Mokel director. Check the email address and try again.';return;}localStorage.setItem('mokel_director_recovery','1');await authCall('/auth/v1/recover?redirect_to='+encodeURIComponent(siteURL()),'POST',{email});$('dirHint').textContent='A director password reset link has been sent.';}
+  catch(e){$('dirHint').textContent=e.message;}
+}
+async function dirGoogleSignIn(){
+  try{if(!dirRegistrationAvailable){localStorage.setItem('mokel_director_oauth','1');location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(siteURL()+'?mokel_director_oauth=1');}
+  else{$('dirHint').textContent='Register the director account with its dedicated email and password first. Google sign-in will be available after registration.';}}
+  catch(e){$('dirHint').textContent=e.message;}
 }
 async function refresh(){
   [dirApplications,dirMessages]=await Promise.all([sb('/rest/v1/applications?select=*&order=created_at.desc'),sb('/rest/v1/feedback?select=*&order=created_at.desc')]);
@@ -4181,7 +4227,7 @@ function dirTab(tab){
   const card=()=>el('div','',box,'card'),money=n=>'₦'+Number(n||0).toLocaleString();
   if(tab==='overview'){
     const got=schools.reduce((a,r)=>a+(Number(r.received)||0),0),cost=Number(localStorage.getItem(COST_KEY))||0;
-    [['New applications',readApps().filter(r=>r.status==='new').length],['Active schools',schools.filter(r=>stateOf(r)==='Active').length],['Dormant schools',schools.filter(r=>stateOf(r)==='Dormant').length],['Trial ended, not paid',schools.filter(r=>!r.paid&&r.trial_ends<today).length],['Open complaints and suggestions',feed.filter(f=>!f.done).length],...['Normal','Medium','Premium','Social'].map(p=>[p+' plan',schools.filter(r=>r.plan===p).length])].forEach(([k,v])=>el('p',k+': '+v,card()));
+    const stats=el('div','',box,'dir-stat-grid');[['New applications',readApps().filter(r=>r.status==='new').length],['Active schools',schools.filter(r=>stateOf(r)==='Active').length],['Dormant schools',schools.filter(r=>stateOf(r)==='Dormant').length],['Trial ended, not paid',schools.filter(r=>!r.paid&&r.trial_ends<today).length],['Open complaints',feed.filter(f=>!f.done).length],...['Normal','Medium','Premium','Social'].map(p=>[p+' plan',schools.filter(r=>r.plan===p).length])].forEach(([k,v])=>{const t=el('div','',stats,'dir-stat');el('span',k,t);el('strong',String(v),t);});
     const c=card();el('h3',(got-cost<0?'Running at a loss: ':'Balance: ')+money(Math.abs(got-cost)),c);el('p','Money received: '+money(got),c);el('p','Total running costs so far (₦)',c);
     const i=el('input','',c);i.type='number';i.min=0;i.value=cost||'';i.onchange=()=>{localStorage.setItem(COST_KEY,i.value);dirTab('overview');};
   }
@@ -4198,6 +4244,16 @@ function dirTab(tab){
     feed.forEach(f=>{const c=card();el('h3',f.type+' • '+f.school,c);el('p',f.body,c);el('p',new Date(f.created_at).toLocaleString()+' • '+(f.phone||'no phone')+(f.done?' • Resolved':''),c);
       button(f.done?'Reopen':'Mark resolved',c,async()=>{await save(f.id,{done:!f.done},'feedback');dirTab('feedback');});});
   }
+  if(tab==='settings'){
+    const c=card();el('h2','Director account settings',c);el('p','Manage the General Mokel director account. This account is separate from every school staff account.',c);
+    const p1=el('input','',c);p1.type='password';p1.id='dirNewPassword';p1.placeholder='New password (at least 8 characters)';
+    const p2=el('input','',c);p2.type='password';p2.id='dirConfirmPassword';p2.placeholder='Confirm new password';
+    const status=el('p','',c);status.id='dirSettingsStatus';
+    button('Update password',c,async()=>{if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{await authCall('/auth/v1/user','PUT',{password:p1.value},sbSession.access_token);p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=e.message;}});
+    const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
+    button('Change email',c,async()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{localStorage.setItem('mokel_director_email_change','1');await authCall('/auth/v1/user','PUT',{email:email.value.trim().toLowerCase()},sbSession.access_token);status.textContent='A confirmation email has been sent. Confirm it before using the new address.';}catch(e){status.textContent=e.message;}});
+  }
+
 }
 </script>
 <div class="public-modal-backdrop" id="staffAuthModal" role="dialog" aria-modal="true" aria-labelledby="staffTitle"><div class="public-modal">
@@ -4301,7 +4357,7 @@ $('staffGo').onclick=async()=>{
       }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
         staffSay('An account with this email may already exist. Please sign in or use Forgot password? if you cannot remember your password.');
       }else{
-        staffShow('login');
+        staffShow('login');$('staffSwitch').hidden=true;
         staffSay('Account created. Please check your email and click the confirmation link. After confirmation, return here and sign in with your email and password.');
       }
     }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
@@ -4352,7 +4408,7 @@ async function staffEnter(session){
   if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
   sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
   if(changed){sessionStorage.setItem('mokel_enter','1');location.href=siteURL();return;}
-  staffOK=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();
+  staffOK=true;$('staffSwitch').hidden=true;closePublicModal('staffAuthModal');openAdministratorWorkspace();
 }
 const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
 openAdministratorWorkspace=function(){if(staffOK)return openWorkspaceNow();openStaffAuth();};
@@ -4384,10 +4440,27 @@ openSchoolRoleLogin=function(role){
     return;
   }
 
+  // Director email confirmation: confirm the identity, then return to director sign-in.
+  if(token&&authType==='signup'&&localStorage.getItem('mokel_director_signup')==='1'){
+    localStorage.removeItem('mokel_director_signup');history.replaceState(null,'',siteURL());$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director email confirmed. Sign in with the director email and password.';return;
+  }
+
+  if(token&&authType==='recovery'&&localStorage.getItem('mokel_director_recovery')==='1'){
+    localStorage.removeItem('mokel_director_recovery');history.replaceState(null,'',siteURL());dirResetToken=token;$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='reset';await dirRenderAuth();$('dirHint').textContent='Your director password reset link is verified. Enter a new password.';return;
+  }
+
   // Email confirmation verifies the address; it must not sign the user into the school workspace.
   if(token&&authType==='signup'){
     openStaffAuth('login');
     staffSay('Your email address has been confirmed successfully. Please sign in with your email and password to continue.');
+    return;
+  }
+
+  // Director email confirmation keeps the single director registry in sync.
+  if(token&&authType==='email_change'&&localStorage.getItem('mokel_director_email_change')==='1'){
+    localStorage.removeItem('mokel_director_email_change');history.replaceState(null,'',siteURL());
+    try{await authCall('/rest/v1/rpc/director_sync_email','POST',{},token);$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director email updated successfully. Sign in with the new email address.';}
+    catch(e){$('dirScreen').hidden=false;$('dirLogin').hidden=false;$('dirHint').textContent=e.message||'The email was confirmed but the director registry could not be updated.';}
     return;
   }
 
@@ -4411,6 +4484,16 @@ openSchoolRoleLogin=function(role){
     return;
   }
 
+  // Google OAuth callback for the single General Director account.
+  const directorOAuth=new URLSearchParams(location.search).get('mokel_director_oauth')==='1'||localStorage.getItem('mokel_director_oauth')==='1';
+  if(token&&directorOAuth){
+    localStorage.removeItem('mokel_director_oauth');history.replaceState(null,'',siteURL());
+    sbSession={access_token:token,refresh_token:refreshToken};$('dirScreen').hidden=false;$('dirLogin').hidden=false;
+    try{await authCall('/rest/v1/rpc/director_claim','POST',{},token);await dirAfterLogin();}
+    catch(e){$('dirHint').textContent='This Google account is not registered as the General Mokel director. Please use the director account email.';sbSession=null;}
+    return;
+  }
+
   // Google OAuth returns an access token and can continue into the school's workspace.
   if(token){
     openStaffAuth('login');
@@ -4429,7 +4512,21 @@ openSchoolRoleLogin=function(role){
     openAdministratorWorkspace();
   }
 })();
+// Accessible show/hide controls for every password field, including fields added later.
+(function(){
+  function attachPasswordToggles(root){
+    (root||document).querySelectorAll('input[type="password"]').forEach(input=>{
+      if(input.dataset.eyeToggleReady)return;input.dataset.eyeToggleReady='1';
+      const wrap=document.createElement('span');wrap.className='mokel-password-wrap';wrap.style.cssText='position:relative;display:block;width:100%';
+      input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.style.paddingRight='48px';
+      const b=document.createElement('button');b.type='button';b.className='mokel-password-eye';b.setAttribute('aria-label','Show password');b.textContent='◉';b.style.cssText='position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:7px 10px;margin:0;background:transparent!important;color:#475569!important;border:0;box-shadow:none!important;font-size:17px;cursor:pointer';
+      b.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';b.setAttribute('aria-label',show?'Hide password':'Show password');b.textContent=show?'◎':'◉';});wrap.appendChild(b);
+    });
+  }
+  attachPasswordToggles(document);
+  const observer=new MutationObserver(()=>attachPasswordToggles(document));observer.observe(document.body,{childList:true,subtree:true});
+})();
 </script>
-<div id="printResultSlip" style="display:none"></div>
+<div id="printResultSlip style="display:none"></div>
 </body>
 </html>

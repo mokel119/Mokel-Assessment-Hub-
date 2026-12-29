@@ -279,6 +279,33 @@ td{background:white}
 .dir-school-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 @media(max-width:600px){#dirScreen>header{align-items:flex-start;flex-direction:column;}#dirScreen>header span:last-child{display:flex;flex-wrap:wrap;}}
 </style>
+
+<style id="mokel-polish-update">
+.public-footer{align-items:flex-start!important;display:grid!important;grid-template-columns:1.2fr 1.4fr 1fr!important;gap:28px!important}
+.public-footer .footer-brand,.public-footer .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:8px;line-height:1.6}
+.public-footer .footer-brand>strong{font-size:20px;letter-spacing:1.5px}.public-footer .footer-brand>span{color:#c9bfdc}
+.public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}
+.public-footer .footer-copy{align-self:end;color:#c9bfdc}
+#mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1050px)!important;margin:22px auto!important;padding:0!important;border:1px solid #dce5f2!important;border-radius:18px!important;background:#f6f8fc!important;box-shadow:0 12px 32px rgba(27,55,95,.08)!important;overflow:hidden}
+#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:22px 24px;background:linear-gradient(120deg,#173b70,#2878d0);color:#fff}
+#mokelSchoolSubscriptionPanel .mokel-pay-head h2{margin:0 0 7px;color:#fff;font-size:22px}
+#mokelSchoolSubscriptionPanel .mokel-pay-head p{margin:0;color:#eaf2ff;font-size:13px}
+#mokelSchoolSubscriptionPanel .mokel-pay-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;padding:18px}
+#mokelSchoolSubscriptionPanel .mokel-pay-card{background:#fff;border:1px solid #e0e7f0;border-radius:14px;padding:18px;min-width:0}
+#mokelSchoolSubscriptionPanel .mokel-pay-card h3{margin:0 0 13px;color:#173b70;font-size:16px}
+#mokelSchoolSubscriptionPanel #mokelSubSummary{padding:12px 14px;background:#edf4ff;border:1px solid #d8e7fb;border-radius:10px;color:#173b70;font-weight:600;line-height:1.6}
+#mokelSchoolSubscriptionPanel #mokelBankDetails p{margin:8px 0;padding:9px 11px;background:#f8fafc;border-radius:8px;color:#334155;font-size:13px;overflow-wrap:anywhere}
+#mokelSchoolSubscriptionPanel .dir-payment-form label{display:block;margin:12px 0 5px;color:#334155;font-size:12px;font-weight:700}
+#mokelSchoolSubscriptionPanel .dir-payment-form input,#mokelSchoolSubscriptionPanel .dir-payment-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:14px Arial;color:#172033}
+#mokelSchoolSubscriptionPanel .dir-payment-form input:focus,#mokelSchoolSubscriptionPanel .dir-payment-form textarea:focus{outline:2px solid #bfdbfe;border-color:#2878d0}
+#mokelSchoolSubscriptionPanel #mokelSubmitPayment{margin-top:15px;padding:12px 18px;border:0;border-radius:9px;background:#2878d0;color:#fff;font-weight:700}
+#mokelSchoolSubscriptionPanel #mokelPaymentMessage{font-size:13px;color:#17603b;line-height:1.5}
+#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 18px 18px}
+#mokelSchoolSubscriptionPanel .mokel-payment-history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;margin-top:8px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;font-size:13px}
+#mokelSchoolSubscriptionPanel .mokel-payment-history-item strong{color:#173b70}
+@media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}#mokelSchoolSubscriptionPanel .mokel-pay-body{grid-template-columns:1fr;padding:12px}#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:18px}#mokelSchoolSubscriptionPanel .mokel-payment-history-item{align-items:flex-start;flex-direction:column}}
+</style>
+
 </head>
 <body>
 
@@ -364,7 +391,11 @@ td{background:white}
     <div><h2>Bring your school's assessments into one workspace.</h2><p>Start by submitting an application for your school.</p></div>
     <button class="public-btn" style="background:#fff;color:#4c2898" type="button" onclick="openSchoolApplication()">Apply for school access</button>
   </section>
-  <footer class="public-footer"><div><button type="button" class="public-btn public-btn-outline" onclick="openDirector()">Director</button></div><div><strong>MOKEL</strong><br>Assessment management made clearer.</div><div>© <span id="publicYear"></span> Mokel. All rights reserved.</div><div><a href="mailto:hello@mokel.com" style="color:#d9c9f5">Contact Mokel</a></div></footer>
+  <footer class="public-footer" id="mokelPublicFooter">
+  <div class="footer-brand"><strong>MOKEL</strong><span>Assessment management made clearer.</span><button type="button" class="public-btn public-btn-outline" onclick="openDirector()">Director</button></div>
+  <div class="footer-contact"><strong>Contact &amp; Support</strong><a id="mokelFooterEmail" href="mailto:hello@mokel.com">hello@mokel.com</a><a id="mokelFooterWhatsApp" href="#" target="_blank" rel="noopener" hidden>WhatsApp support</a><span id="mokelFooterPhone" hidden></span></div>
+  <div class="footer-copy">© <span id="publicYear"></span> Mokel. All rights reserved.</div>
+</footer>
 </section>
 
 <div class="public-modal-backdrop" id="schoolApplicationModal" role="dialog" aria-modal="true" aria-labelledby="schoolApplicationTitle">
@@ -903,8 +934,8 @@ td{background:white}
     <h3>Change Staff Login Email</h3>
     <p>Enter the new email address you want to use for this school's staff account. You must confirm the change from the email message before the new address becomes active.</p>
     <div class="form-grid">
-      <div class="field"><label for="staffEmailCurrentPassword">Current password</label><input id="staffEmailCurrentPassword" type="password" autocomplete="current-password" placeholder="Verify your current password"></div>
       <div class="field"><label for="staffNewEmail">New login email</label><input id="staffNewEmail" type="email" autocomplete="email" placeholder="Enter your new email address"></div>
+      <div class="field"><label for="staffEmailCurrentPassword">Current password</label><input id="staffEmailCurrentPassword" type="password" autocomplete="current-password" placeholder="Verify your current password"></div>
     </div>
     <div class="form-actions"><button class="btn" type="button" onclick="changeStaffEmail()">Update Login Email</button></div>
     <div id="staffEmailStatus" class="csv-help" role="status" aria-live="polite"></div>
@@ -4357,9 +4388,9 @@ function dirTab(tab){
     const p2=el('input','',c);p2.type='password';p2.id='dirConfirmPassword';p2.placeholder='Confirm new password';
     const status=el('p','',c);status.id='dirSettingsStatus';
     button('Update password',c,async()=>{if(!oldp.value){status.textContent='Enter your current password first.';return;}if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:oldp.value});await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});oldp.value='';p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':e.message;}});
-    const emailOld=el('input','',c);emailOld.type='password';emailOld.placeholder='Current password (required)';
     const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
-    button('Change email',c,async()=>{if(!emailOld.value){status.textContent='Enter your current password first.';return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});emailOld.value='';status.textContent='A confirmation email has been sent to the new address. Open the link to confirm the change. Then sign in using the new email.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':e.message;}});
+    const emailOld=el('input','',c);emailOld.type='password';emailOld.placeholder='Current password (required)';
+    button('Change email',c,async()=>{if(!emailOld.value){status.textContent='Enter your current password first.';return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});emailOld.value='';status.textContent='Email change requested. Supabase may send confirmation messages to both your current and new addresses when secure email change is enabled. The old address remains the login email until the new address is confirmed; after confirmation, the account email is replaced. This does not create a second Director account.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':e.message;}});
   }
 
 }
@@ -4372,17 +4403,11 @@ function ensureSchoolSubscriptionPanel(){
   if(document.getElementById('mokelSchoolSubscriptionPanel'))return;
   const panel=document.createElement('section');
   panel.id='mokelSchoolSubscriptionPanel';panel.className='card';
-  panel.style.cssText='margin:16px;padding:16px;border:1px solid #dbe3ef;border-radius:14px;background:#fff';
-  panel.innerHTML='<h2>Subscription &amp; Payment</h2><p id="mokelSubSummary">Loading subscription information…</p><div id="mokelBankDetails"></div>'+
-    '<div class="dir-payment-form"><label for="mokelPaymentAmount">Amount paid (₦)</label><input id="mokelPaymentAmount" type="number" min="1" step="1" placeholder="Enter amount transferred">'+
-    '<label for="mokelPaymentReference">Transfer reference / narration</label><input id="mokelPaymentReference" maxlength="120" placeholder="Bank transfer reference">'+
-    '<label for="mokelPaymentEvidence">Payment evidence (image or PDF)</label><input id="mokelPaymentEvidence" type="file" accept="image/*,application/pdf">'+
-    '<label for="mokelPaymentNote">Additional note (optional)</label><textarea id="mokelPaymentNote" rows="2" maxlength="500"></textarea>'+
-    '<button type="button" class="public-btn public-btn-primary" id="mokelSubmitPayment">Submit payment evidence</button><p id="mokelPaymentMessage" role="status"></p></div><div id="mokelSchoolPaymentHistory"></div>';
+  panel.innerHTML='<div class="mokel-pay-head"><h2>Subscription &amp; Payment</h2><p>Review your school subscription, verify official payment details and submit transfer evidence securely.</p></div>'+    '<div class="mokel-pay-body"><section class="mokel-pay-card"><h3>School subscription</h3><p id="mokelSubSummary">Loading subscription information…</p><div id="mokelBankDetails"><h3>Official payment details</h3><p>Loading official payment details…</p></div></section>'+    '<section class="mokel-pay-card"><h3>Submit payment evidence</h3><p style="font-size:13px;color:#64748b">Enter the transfer details and attach the bank receipt or payment screenshot (maximum 8 MB).</p><div class="dir-payment-form">'+    '<label for="mokelPaymentAmount">Amount paid (₦)</label><input id="mokelPaymentAmount" type="number" min="1" step="1" placeholder="Enter amount transferred">'+    '<label for="mokelPaymentReference">Transfer reference / narration</label><input id="mokelPaymentReference" maxlength="120" placeholder="Bank transfer reference">'+    '<label for="mokelPaymentEvidence">Payment evidence (image or PDF)</label><input id="mokelPaymentEvidence" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+    '<label for="mokelPaymentNote">Additional note (optional)</label><textarea id="mokelPaymentNote" rows="3" maxlength="500" placeholder="Add any information that may help the Director verify this payment"></textarea>'+    '<button type="button" id="mokelSubmitPayment">Submit payment evidence</button><p id="mokelPaymentMessage" role="status" aria-live="polite"></p></div></section></div>'+    '<div id="mokelSchoolPaymentHistory"><div class="mokel-pay-card" style="margin:0 18px 18px"><h3>Payment submissions</h3><p>Loading payment history…</p></div></div>';
   panel.style.display='none';host.appendChild(panel);
   panel.querySelector('#mokelSubmitPayment').onclick=submitSchoolPayment;
-  loadSchoolSubscription().catch(e=>panel.querySelector('#mokelSubSummary').textContent=e.message);
 }
+
 function showSchoolPayments(button){
   if(!staffOK){openStaffAuth();return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -4409,9 +4434,10 @@ async function loadSchoolSubscription(){
     'Subscription details are not available yet.';
   const payments=await staffAuthorizedCall('/rest/v1/rpc/mokel_school_payment_history','POST',{p_code:getCode()});
   const history=panel.querySelector('#mokelSchoolPaymentHistory');history.textContent='';
-  const h=document.createElement('h3');h.textContent='Payment submissions';history.appendChild(h);
-  if(!payments.length){history.append('No payment submissions yet.');return;}
-  payments.forEach(p=>{const d=document.createElement('p');d.textContent=new Date(p.created_at).toLocaleString()+' • ₦'+Number(p.amount).toLocaleString()+' • '+p.status+(p.director_note?' • '+p.director_note:'');history.appendChild(d);});
+  const wrap=document.createElement('div');wrap.className='mokel-pay-card';wrap.style.margin='0 18px 18px';history.appendChild(wrap);
+  const h=document.createElement('h3');h.textContent='Payment submissions';wrap.appendChild(h);
+  if(!payments.length){const empty=document.createElement('p');empty.textContent='No payment submissions yet. Your submitted receipts will appear here.';empty.style.color='#64748b';wrap.appendChild(empty);return;}
+  payments.forEach(p=>{const d=document.createElement('div');d.className='mokel-payment-history-item';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent='₦'+Number(p.amount).toLocaleString();left.appendChild(strong);const meta=document.createElement('div');meta.textContent=new Date(p.created_at).toLocaleString()+' • '+(p.reference||'No reference');left.appendChild(meta);const status=document.createElement('span');status.textContent=String(p.status||'pending').toUpperCase()+(p.director_note?' — '+p.director_note:'');d.append(left,status);wrap.appendChild(d);});
 }
 async function submitSchoolPayment(){
   const panel=document.getElementById('mokelSchoolSubscriptionPanel');
@@ -4505,7 +4531,7 @@ async function changeStaffEmail(){
     await verifyStaffCurrentPassword(old);
     if((current.email||'').trim().toLowerCase()===email){status.textContent='This is already the email address on your account.';return;}
     await staffAuthorizedCall('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email});
-    status.textContent='A confirmation message has been sent. Open it and confirm the new email address. Your current login email remains active until confirmation is completed.';
+    status.textContent='Email change requested. Supabase may send confirmation messages to both your current and new addresses when secure email change is enabled. Your current address remains the login email until the new address is confirmed; then the same staff account uses the new address. No second account is created.';
     $('staffNewEmail').value='';$('staffEmailCurrentPassword').value='';
   }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':(e.message||'The email address could not be updated. Please try again.');}
   finally{if(button)button.disabled=false;}
@@ -4558,7 +4584,7 @@ $('staffGo').onclick=async()=>{
   $('staffGo').disabled=false;
 };
 /* Each school's records are kept apart on this device */
-const DATA_KEY=k=>k.startsWith('mokel_demo_')&&k!=='mokel_demo_applications';
+const DATA_KEY=k=>(k.startsWith('mokel_demo_')&&k!=='mokel_demo_applications')||k===SYSTEM_SETTINGS_KEY;
 function switchSchool(code){
   const owner=localStorage.getItem(OWNER_KEY)||'';if(owner===code)return false;
   const now={};Object.keys(localStorage).filter(DATA_KEY).forEach(k=>now[k]=localStorage.getItem(k));
@@ -4601,9 +4627,12 @@ openAdministratorWorkspace=function(){if(staffOK){return openWorkspaceNow();}ope
 administratorLogout=async function(){
   if(!confirm('Log out of the school administrator workspace?'))return;
   const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
+  const auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');
   if(staffHeartbeatTimer){clearInterval(staffHeartbeatTimer);staffHeartbeatTimer=null;}
-  try{if(saved&&saved.code)await staffAuthorizedCall('/rest/v1/rpc/staff_logout','POST',{p_code:saved.code});}catch(e){/* The server-side session lease will expire automatically. */}
-  staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');
+  staffHeartbeatBusy=false;
+  try{if(saved&&saved.code)await staffAuthorizedCall('/rest/v1/rpc/staff_logout','POST',{p_code:saved.code});}catch(e){console.warn('Server session release will be retried by the database lease.',e);}
+  try{if(auth&&auth.access_token)await authCall('/auth/v1/logout','POST',{},auth.access_token);}catch(e){/* Local session is still cleared below. */}
+  staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');sessionStorage.removeItem('mokel_enter');
   const dash=document.getElementById('adminWorkspace');if(dash)dash.classList.remove('student-mode');
   showSchoolRoleSelection();
 };
@@ -4719,13 +4748,24 @@ openSchoolRoleLogin=function(role){
 (async function loadMokelPublicContact(){
   try{
     const r=await fetch(SB_URL+'/rest/v1/rpc/mokel_public_contact_settings',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
-    if(!r.ok)return;
+    if(!r.ok)throw new Error('Public contact settings are not available.');
     const c=await r.json();
-    if(c.support_email)document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+c.support_email;});
-    const wa=document.getElementById('mkWhats'),number=String(c.whatsapp_number||'').replace(/\D/g,'');window.mokelDirectorWhatsApp=number;window.mokelDirectorWhatsAppGreeting=c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.');
-    if(wa&&number){wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.'));wa.target='_blank';}
+    const email=String(c.support_email||'').trim(),number=String(c.whatsapp_number||'').replace(/\D/g,''),greeting=c.whatsapp_greeting||('Hello, I need assistance from '+(c.display_name||'Mokel Assessment Hub')+'.');
+    const mail=document.getElementById('mokelFooterEmail');if(mail&&email){mail.textContent=email;mail.href='mailto:'+email;}
+    const footerWA=document.getElementById('mokelFooterWhatsApp');if(footerWA&&number){footerWA.hidden=false;footerWA.textContent='WhatsApp: +'+number;footerWA.href='https://wa.me/'+number+'?text='+encodeURIComponent(greeting);}
+    document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{if(email)a.href='mailto:'+email;});
+    const wa=document.getElementById('mkWhats');window.mokelDirectorWhatsApp=number;window.mokelDirectorWhatsAppGreeting=greeting;
+    if(wa&&number){wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(greeting);wa.target='_blank';}
     if(wa&&c.display_name)wa.setAttribute('aria-label','WhatsApp '+c.display_name);
-  }catch(e){/* Existing fallback contact remains available. */}
+  }catch(e){console.warn('Mokel public contact details could not be loaded.',e);}
+})();
+// Keep the payment workspace exclusive to the Subscription & Payment menu.
+(function(){
+  const originalShowPage=window.showPage;
+  if(typeof originalShowPage==='function')window.showPage=function(name,...args){
+    const panel=document.getElementById('mokelSchoolSubscriptionPanel');if(panel)panel.style.display='none';
+    return originalShowPage.call(this,name,...args);
+  };
 })();
 const mokelOriginalSchoolRoleLogin=window.openSchoolRoleLogin;
 window.openSchoolRoleLogin=async function(role){

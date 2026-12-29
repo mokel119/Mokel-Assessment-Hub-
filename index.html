@@ -1090,10 +1090,24 @@ function administratorLogout(){
 const SB_URL='https://iwaeobetbodvxdepmiwi.supabase.co',SB_KEY='sb_publishable_Ik0aQwF7XEsOlmOAXzlW4Q_QPv4skeH';
 let sbSession=null,dirApplications=[],dirMessages=[];
 async function sb(path,method='GET',body){
-  const headers={apikey:SB_KEY,'Content-Type':'application/json'};
-  if(sbSession&&!path.startsWith('/auth/'))headers.Authorization='Bearer '+sbSession.access_token;
-  let res;try{res=await fetch(SB_URL+path,{method,headers,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('No connection. Check your internet and try again.');}
-  const text=await res.text(),data=text?JSON.parse(text):null;
+  const isAuth=path.startsWith('/auth/');
+  const request=async()=>{
+    const headers={apikey:SB_KEY,'Content-Type':'application/json'};
+    if(sbSession&&!isAuth)headers.Authorization='Bearer '+sbSession.access_token;
+    let res;try{res=await fetch(SB_URL+path,{method,headers,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('No connection. Check your internet and try again.');}
+    const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){data={message:text};}
+    return {res,data};
+  };
+  let {res,data}=await request();
+  if(!res.ok&&res.status===401&&!isAuth&&sbSession?.refresh_token){
+    try{
+      const fresh=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+      const refreshed=await fresh.json();
+      if(!fresh.ok||!refreshed.access_token)throw new Error('refresh failed');
+      sbSession={...sbSession,...refreshed,refresh_token:refreshed.refresh_token||sbSession.refresh_token};
+      ({res,data}=await request());
+    }catch(e){throw new Error('Your Director session has expired. Please sign in again.');}
+  }
   if(!res.ok)throw new Error(data?.message||data?.msg||data?.error_description||'Request failed ('+res.status+').');
   return data;
 }
@@ -4128,6 +4142,18 @@ window.addEventListener('submit',async function(event){
 <script>
 const NAMES={new:'New',contacted:'Contacted',needs_correction:'Needs correction',approved:'Approved',rejected:'Rejected'};
 let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='',dirPaymentRows=[],dirSettings={};
+async function directorAuthRequest(path,method,body){
+  if(!sbSession||!sbSession.access_token)throw new Error('Your Director session has expired. Please sign in again.');
+  try{return await authCall(path,method,body,sbSession.access_token);}
+  catch(firstError){
+    if(!sbSession.refresh_token)throw firstError;
+    try{
+      const fresh=await authCall('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:sbSession.refresh_token});
+      sbSession={...sbSession,...fresh,refresh_token:fresh.refresh_token||sbSession.refresh_token};
+      return await authCall(path,method,body,sbSession.access_token);
+    }catch(refreshError){throw new Error(firstError.message||'Your Director session expired. Please sign in again.');}
+  }
+}
 async function openDirector(){
   $('dirScreen').hidden=false;$('dirDash').hidden=!sbSession;$('dirLogin').hidden=!!sbSession;$('dirHint').textContent='';
   if(sbSession)dirTab('overview');else{dirAuthMode='login';await dirRenderAuth();}
@@ -4179,13 +4205,21 @@ async function dirGoogleSignIn(){
   catch(e){$('dirHint').textContent=e.message;}
 }
 async function refresh(){
-  [dirApplications,dirMessages,dirPaymentRows]=await Promise.all([sb('/rest/v1/applications?select=*&order=created_at.desc'),sb('/rest/v1/feedback?select=*&order=created_at.desc'),sb('/rest/v1/mokel_payment_submissions?select=*&order=created_at.desc')]);
-  try{const x=await sb('/rest/v1/mokel_director_settings?select=*&singleton_id=eq.1');dirSettings=x[0]||{};}catch(e){dirSettings={};}
+  const data=await sb('/rest/v1/rpc/mokel_director_get_data','POST',{});
+  dirApplications=(Array.isArray(data.applications)?data.applications:[]).map(r=>({...r,status:(!r.status||['pending','submitted','received'].includes(String(r.status).toLowerCase()))?'new':r.status}));
+  dirMessages=Array.isArray(data.feedback)?data.feedback:[];
+  dirPaymentRows=Array.isArray(data.payments)?data.payments:[];
+  dirSettings=data.settings||{};
 }
-function dirFail(e){if(/jwt|token|401/i.test(e.message)){dirLogout();$('dirHint').textContent='Your session ended. Sign in again.';}else alert(e.message);}
+function dirFail(e){if(/jwt|token|401|expired/i.test(e.message)){dirLogout();$('dirHint').textContent='Your session ended. Sign in again.';}else alert(e.message);}
 function load(){dirRows=readApps();draw();}
 async function save(id,change,table='applications'){
-  try{await sb('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),'PATCH',change);await refresh();load();return true;}catch(e){dirFail(e);return false;}
+  try{
+    if(table==='applications') await sb('/rest/v1/rpc/mokel_director_update_application','POST',{p_id:String(id),p_patch:change});
+    else if(table==='feedback') await sb('/rest/v1/rpc/mokel_director_update_feedback','POST',{p_id:String(id),p_done:!!change.done});
+    else throw new Error('This Director update type is not supported.');
+    await refresh();load();return true;
+  }catch(e){dirFail(e);return false;}
 }
 function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.appendChild(e);return e;}
 function button(text,parent,fn,cls){const b=el('button',text,parent,cls);b.type='button';b.onclick=fn;return b;}
@@ -4251,7 +4285,7 @@ function dirTab(tab){
     const sc=card();el('h3','School dormancy settings',sc);
     el('p','Schools with no recorded activity for the configured period are flagged as dormant. Detection does not automatically pause or delete a school.',sc);
     const dorm=el('input','',sc);dorm.type='number';dorm.min='1';dorm.max='3650';dorm.value=Number(dirSettings.dormancy_days)||60;
-    button('Save dormancy period',sc,async()=>{try{await sb('/rest/v1/mokel_director_settings?singleton_id=eq.1','PATCH',{dormancy_days:Number(dorm.value)});dirSettings.dormancy_days=Number(dorm.value);alert('Dormancy period saved.');dirTab('schools');}catch(e){alert(e.message);}});
+    button('Save dormancy period',sc,async()=>{try{await sb('/rest/v1/rpc/mokel_director_save_settings','POST',{p_settings:{dormancy_days:Number(dorm.value)}});dirSettings.dormancy_days=Number(dorm.value);alert('Dormancy period saved.');dirTab('schools');}catch(e){alert(e.message);}});
     const period=Number(dirSettings.dormancy_days)||60;
     if(!schools.length)el('p','No approved schools yet.',box);
     schools.forEach(r=>{
@@ -4309,15 +4343,15 @@ function dirTab(tab){
     button('Save management contact details',contactCard,async()=>{
       const payload={whatsapp_number:wa.value.replace(/\D/g,''),support_email:em.value.trim().toLowerCase(),display_name:dn.value.trim(),whatsapp_greeting:gr.value.trim(),bank_name:bn.value.trim(),bank_account_name:ba.value.trim(),bank_account_number:bac.value.trim(),payment_instructions:pi.value.trim()};
       if(!payload.whatsapp_number||!payload.support_email||!payload.display_name){alert('Enter a WhatsApp number, valid support email and display name.');return;}
-      try{await sb('/rest/v1/mokel_director_settings?singleton_id=eq.1','PATCH',payload);dirSettings={...dirSettings,...payload};alert('Management contact settings saved.');}catch(e){alert(e.message);}
+      try{await sb('/rest/v1/rpc/mokel_director_save_settings','POST',{p_settings:payload});dirSettings={...dirSettings,...payload};alert('Management contact settings saved.');}catch(e){alert(e.message);}
     });
     const c=card();el('h2','Director account settings',c);el('p','Manage the General Mokel director account. This account is separate from every school staff account.',c);
     const p1=el('input','',c);p1.type='password';p1.id='dirNewPassword';p1.placeholder='New password (at least 8 characters)';
     const p2=el('input','',c);p2.type='password';p2.id='dirConfirmPassword';p2.placeholder='Confirm new password';
     const status=el('p','',c);status.id='dirSettingsStatus';
-    button('Update password',c,async()=>{if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{await authCall('/auth/v1/user','PUT',{password:p1.value},sbSession.access_token);p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=e.message;}});
+    button('Update password',c,async()=>{if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=e.message;}});
     const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
-    button('Change email',c,async()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{localStorage.setItem('mokel_director_email_change','1');await authCall('/auth/v1/user','PUT',{email:email.value.trim().toLowerCase()},sbSession.access_token);status.textContent='A confirmation email has been sent. Confirm it before using the new address.';}catch(e){status.textContent=e.message;}});
+    button('Change email',c,async()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});status.textContent='A confirmation email has been sent to the new address. Open the link to confirm the change. Then sign in using the new email.';}catch(e){status.textContent=e.message;}});
   }
 
 }

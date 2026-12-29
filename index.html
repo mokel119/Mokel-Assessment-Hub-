@@ -886,6 +886,14 @@ td{background:white}
     </div>
     <div class="form-actions"><button class="btn" type="button" onclick="changeStaffPassword()">Update Password</button></div>
     <div id="staffPasswordStatus" class="csv-help" role="status" aria-live="polite"></div>
+    <hr style="margin:18px 0;border:0;border-top:1px solid #dce3ed">
+    <h3>Change Staff Login Email</h3>
+    <p>Enter the new email address you want to use for this school's staff account. You must confirm the change from the email message before the new address becomes active.</p>
+    <div class="form-grid">
+      <div class="field"><label for="staffNewEmail">New login email</label><input id="staffNewEmail" type="email" autocomplete="email" placeholder="Enter your new email address"></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="button" onclick="changeStaffEmail()">Update Login Email</button></div>
+    <div id="staffEmailStatus" class="csv-help" role="status" aria-live="polite"></div>
   </div>
   <div class="panel">
     <h3>Save and Data Backup</h3>
@@ -1196,9 +1204,11 @@ async function updateSchoolCodeOnServer(newCode){
   const auth=JSON.parse(sessionStorage.getItem('mokel_staff_auth')||'null');
   if(!auth||!auth.access_token)throw new Error('Your staff sign-in session is not available. Please sign out and sign in again before changing the school code.');
   await staffAuthorizedCall('/rest/v1/rpc/staff_change_school_code','POST',{p_current_code:currentCode,p_new_code:newCode});
-  switchSchool(newCode);
+  // A code change must not switch to a fresh local data store. Keep the current
+  // school's records in place and update only its ownership/login identifiers.
   window.mokelSchoolCode=newCode;
   localStorage.setItem(CODE_KEY,newCode);
+  localStorage.setItem(OWNER_KEY,newCode);
   const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null')||{};
   saved.code=newCode;
   sessionStorage.setItem(STAFF_KEY,JSON.stringify(saved));
@@ -4192,13 +4202,13 @@ function dirTab(tab){
 </script>
 <div class="public-modal-backdrop" id="staffAuthModal" role="dialog" aria-modal="true" aria-labelledby="staffTitle"><div class="public-modal">
   <h2 id="staffTitle">School staff sign in</h2><p id="staffHelp"></p>
-  <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%">Continue with Google</button>
   <div class="public-form-grid" style="margin-top:12px">
     <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
-    <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password"></div>
+    <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password" autocomplete="current-password"></div>
   </div>
-  <div id="staffMessage" class="public-modal-note" role="alert" style="display:none"></div>
   <button class="public-btn public-btn-primary" type="button" id="staffGo" style="width:100%;margin-top:10px"></button>
+  <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="https://developers.google.com/identity/images/g-logo.png" alt="" width="20" height="20">Continue with Google</button>
+  <div id="staffMessage" class="public-modal-note" role="alert" style="display:none"></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="public-btn public-btn-outline" type="button" id="staffSwitch"></button><button class="public-btn public-btn-outline" type="button" id="staffForgot">Forgot password?</button><button class="public-btn public-btn-outline" type="button" onclick="closePublicModal('staffAuthModal')">Cancel</button></div>
 </div></div>
 <script>
@@ -4242,6 +4252,22 @@ async function changeStaffPassword(){
   }catch(e){status.textContent=e.message||'Password could not be updated. Please sign in again and retry.';}
   finally{if(button)button.disabled=false;}
 }
+async function changeStaffEmail(){
+  const email=$('staffNewEmail').value.trim().toLowerCase(),status=$('staffEmailStatus');
+  status.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Enter a valid email address.';return;}
+  const button=document.querySelector('#settings button[onclick="changeStaffEmail()"]');
+  if(button)button.disabled=true;
+  status.textContent='Submitting email change…';
+  try{
+    const current=await staffAuthorizedCall('/auth/v1/user','GET');
+    if((current.email||'').trim().toLowerCase()===email){status.textContent='This is already the email address on your account.';return;}
+    await staffAuthorizedCall('/auth/v1/user','PUT',{email});
+    status.textContent='A confirmation message has been sent. Open it and confirm the new email address. Your current login email remains active until confirmation is completed.';
+    $('staffNewEmail').value='';
+  }catch(e){status.textContent=e.message||'The email address could not be updated. Please try again.';}
+  finally{if(button)button.disabled=false;}
+}
 function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
 function staffShow(mode){
   staffMode=mode;staffSay('');$('staffPass').value='';
@@ -4268,6 +4294,7 @@ $('staffGo').onclick=async()=>{
   try{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='signup'){
+      await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
       const d=await authCall('/auth/v1/signup'+back,'POST',{email,password});
       if(d.access_token){
         await staffEnter(d);
@@ -4299,10 +4326,28 @@ function switchSchool(code){
   catch(e){Object.entries(now).forEach(([k,v])=>localStorage.setItem(k,v));throw new Error('This device is out of storage.');}
   localStorage.setItem(OWNER_KEY,code);return true;
 }
+let staffHeartbeatTimer=null,staffHeartbeatBusy=false;
+function startStaffHeartbeat(){
+  if(staffHeartbeatTimer)clearInterval(staffHeartbeatTimer);
+  staffHeartbeatTimer=setInterval(async()=>{
+    if(staffHeartbeatBusy)return;
+    staffHeartbeatBusy=true;
+    try{await staffAuthorizedCall('/rest/v1/rpc/staff_heartbeat','POST',{p_code:getCode()});}
+    catch(e){
+      if(/session|another device|another browser|active login/i.test(e.message||'')){
+        clearInterval(staffHeartbeatTimer);staffHeartbeatTimer=null;staffOK=false;
+        showToast('This staff account is active in another session. This session can no longer continue.');
+        const dash=document.getElementById('adminWorkspace');if(dash)dash.classList.remove('student-mode');
+        showSchoolRoleSelection();
+      }
+    }finally{staffHeartbeatBusy=false;}
+  },25000);
+}
 async function staffEnter(session){
   if(session&&session.access_token)sessionStorage.setItem('mokel_staff_auth',JSON.stringify({access_token:session.access_token,refresh_token:session.refresh_token||''}));
   const code=getCode();if(!code)throw new Error('Tap School Login and enter your school code first.');
   const name=await authCall('/rest/v1/rpc/staff_enter','POST',{p_code:code},session.access_token);
+  startStaffHeartbeat();
   const changed=switchSchool(code);
   if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
   sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
@@ -4311,7 +4356,15 @@ async function staffEnter(session){
 }
 const openWorkspaceNow=openAdministratorWorkspace,logoutNow=administratorLogout,roleLoginNow=openSchoolRoleLogin;
 openAdministratorWorkspace=function(){if(staffOK)return openWorkspaceNow();openStaffAuth();};
-administratorLogout=function(){staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');return logoutNow.apply(this,arguments);};
+administratorLogout=async function(){
+  if(!confirm('Log out of the school administrator workspace?'))return;
+  const saved=JSON.parse(sessionStorage.getItem(STAFF_KEY)||'null');
+  if(staffHeartbeatTimer){clearInterval(staffHeartbeatTimer);staffHeartbeatTimer=null;}
+  try{if(saved&&saved.code)await staffAuthorizedCall('/rest/v1/rpc/staff_logout','POST',{p_code:saved.code});}catch(e){/* The server-side session lease will expire automatically. */}
+  staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');
+  const dash=document.getElementById('adminWorkspace');if(dash)dash.classList.remove('student-mode');
+  showSchoolRoleSelection();
+};
 openSchoolRoleLogin=function(role){
   if(role==='administrator'){closePublicModal('schoolRoleModal');openAdministratorWorkspace();return;}
   if((localStorage.getItem(OWNER_KEY)||'')!==getCode()){showToast('This device has no student records for this school yet.');return;}
@@ -4338,6 +4391,18 @@ openSchoolRoleLogin=function(role){
     return;
   }
 
+  // A confirmed email change updates the school's application contact email as well.
+  if(token&&authType==='email_change'){
+    sessionStorage.setItem('mokel_staff_auth',JSON.stringify({access_token:token,refresh_token:refreshToken}));
+    openStaffAuth('login');staffSay('Confirming your new login email…');
+    try{
+      await staffAuthorizedCall('/rest/v1/rpc/staff_sync_email','POST',{});
+      staffSay('Your new login email has been confirmed and updated successfully. Please sign in again with the new email address.');
+      sessionStorage.removeItem('mokel_staff_auth');
+    }catch(e){staffSay(e.message||'The email was confirmed, but the school account email could not be synchronised. Please contact Mokel support.');}
+    return;
+  }
+
   // Password recovery links use the temporary token only to set a new password.
   if(token&&authType==='recovery'){
     resetToken=token;
@@ -4360,6 +4425,7 @@ openSchoolRoleLogin=function(role){
     sessionStorage.removeItem('mokel_enter');
     window.mokelSchoolCode=saved.code;
     staffOK=true;
+    startStaffHeartbeat();
     openAdministratorWorkspace();
   }
 })();

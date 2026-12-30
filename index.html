@@ -8,10 +8,10 @@
 <style>
 :root {
   --primary:#173b70;--accent:#2878d0;--bg:#f3f6fb;
-  --text:#1d2939;--muted:#667085;--border:#e5eaf1;
+  --text:#1d2939;--muted:#667085;--border:#e5eaf1;--workspace-font-family:Arial,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0;font-family:var(--workspace-font-family,Arial,sans-serif);background:var(--bg);color:var(--text)}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:245px;background:var(--primary);color:white;padding:22px 14px;flex-shrink:0}
 .brand{font-size:21px;font-weight:bold;margin:5px 8px}
@@ -286,7 +286,7 @@ td{background:white}
 .public-footer .footer-brand>strong{font-size:20px;letter-spacing:1.5px}.public-footer .footer-brand>span{color:#c9bfdc}
 .public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}
 .public-footer .footer-copy{align-self:end;color:#c9bfdc}
-#mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1120px)!important;margin:24px auto!important;padding:0!important;border:1px solid #e8e0f4!important;border-radius:18px!important;background:#faf8ff!important;box-shadow:0 12px 32px rgba(57,33,111,.07)!important;overflow:hidden;font-family:Arial,sans-serif!important;color:#241642!important}
+#mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1120px)!important;margin:24px auto!important;padding:0!important;border:1px solid #e8e0f4!important;border-radius:18px!important;background:#faf8ff!important;box-shadow:0 12px 32px rgba(57,33,111,.07)!important;overflow:hidden;font-family:var(--workspace-font-family,Arial,sans-serif)!important;color:#241642!important}
 #mokelSchoolSubscriptionPanel .mokel-pay-head{padding:24px 26px;background:radial-gradient(circle at 92% 10%,rgba(225,211,255,.85),transparent 34%),linear-gradient(120deg,#f8f5ff,#fff 72%);border-bottom:1px solid #eee8f7;color:#241642}
 #mokelSchoolSubscriptionPanel .mokel-pay-head h2{margin:0 0 7px;color:#241642;font-size:clamp(21px,2.4vw,26px);letter-spacing:-.45px}
 #mokelSchoolSubscriptionPanel .mokel-pay-head p{margin:0;color:#69647a;font-size:14px;line-height:1.6}
@@ -298,16 +298,17 @@ td{background:white}
 #mokelSchoolSubscriptionPanel #mokelBankDetails p{margin:8px 0;padding:11px 12px;background:#faf8ff;border:1px solid #f0ebf7;border-radius:8px;color:#51476a;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 #mokelSchoolSubscriptionPanel .dir-payment-form>p:first-child{font-size:13px;color:#69647a;line-height:1.6}
 #mokelSchoolSubscriptionPanel .dir-payment-form label{display:block;margin:13px 0 6px;color:#51476a;font-size:12px;font-weight:700}
-#mokelSchoolSubscriptionPanel .dir-payment-form input,#mokelSchoolSubscriptionPanel .dir-payment-form textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #ded6eb;border-radius:9px;background:#fff;font:14px Arial,sans-serif;color:#241642;min-height:43px}
+#mokelSchoolSubscriptionPanel .dir-payment-form input,#mokelSchoolSubscriptionPanel .dir-payment-form textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #ded6eb;border-radius:9px;background:#fff;font:14px var(--workspace-font-family,Arial,sans-serif);color:#241642;min-height:43px}
 #mokelSchoolSubscriptionPanel .dir-payment-form input:focus,#mokelSchoolSubscriptionPanel .dir-payment-form textarea:focus{outline:2px solid #e4d8ff;border-color:#8058ca}
 #mokelSchoolSubscriptionPanel .dir-payment-form input[type=file]{padding:10px;background:#faf8ff;font-size:12px}
-#mokelSchoolSubscriptionPanel #mokelSubmitPayment{margin-top:16px;padding:12px 19px;border:0;border-radius:9px;background:#6036b5;color:#fff;font:700 13px Arial,sans-serif;box-shadow:0 4px 10px rgba(96,54,181,.16);cursor:pointer}
+#mokelSchoolSubscriptionPanel #mokelSubmitPayment{margin-top:16px;padding:12px 19px;border:0;border-radius:9px;background:#6036b5;color:#fff;font:700 13px var(--workspace-font-family,Arial,sans-serif);box-shadow:0 4px 10px rgba(96,54,181,.16);cursor:pointer}
 #mokelSchoolSubscriptionPanel #mokelSubmitPayment:hover{background:#4c2898}
 #mokelSchoolSubscriptionPanel #mokelPaymentMessage{font-size:13px;color:#17603b;line-height:1.5}
 #mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 20px 20px}
 #mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory>.mokel-pay-card{margin:0!important}
 #mokelSchoolSubscriptionPanel .mokel-payment-history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;margin-top:9px;background:#fff;border:1px solid #ebe5f3;border-radius:10px;font-size:13px;line-height:1.5}
 #mokelSchoolSubscriptionPanel .mokel-payment-history-item strong{color:#39216f}
+#mokelSchoolSubscriptionPanel button{font-family:var(--workspace-font-family,Arial,sans-serif)!important}
 @media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}#mokelSchoolSubscriptionPanel{width:calc(100% - 24px)!important;margin:14px auto!important;border-radius:14px!important}#mokelSchoolSubscriptionPanel .mokel-pay-body{grid-template-columns:1fr;padding:12px;gap:12px}#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:20px 18px}#mokelSchoolSubscriptionPanel .mokel-pay-card{padding:16px}#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 12px 12px}#mokelSchoolSubscriptionPanel .mokel-payment-history-item{align-items:flex-start;flex-direction:column}}
 </style>
 
@@ -890,6 +891,7 @@ td{background:white}
       <div class="field"><label for="settingSchoolLogo">School Logo</label><input id="settingSchoolLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small class="csv-help">Use a clear square logo. It will appear in both portals.</small><div id="settingLogoPreview" style="margin-top:10px"></div><button class="btn secondary small" type="button" onclick="removeSchoolLogo()" style="margin-top:8px">Remove logo</button></div>
       <div class="field"><label for="settingPrimaryColor">Primary School Colour</label><input id="settingPrimaryColor" type="color" value="#173b70"></div>
       <div class="field"><label for="settingAccentColor">Accent School Colour</label><input id="settingAccentColor" type="color" value="#2878d0"></div>
+      <div class="field"><label for="settingWorkspaceFont">Workspace Font</label><select id="settingWorkspaceFont"><option value="Arial, sans-serif">Arial (Default)</option><option value="Inter, Arial, sans-serif">Inter</option><option value="Roboto, Arial, sans-serif">Roboto</option><option value="Verdana, sans-serif">Verdana</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Georgia, serif">Georgia</option></select><small class="csv-help">Applies to the administration workspace and subscription/payment page.</small></div>
       <div class="field full"><label>Theme Preview</label><div id="schoolThemePreview" class="school-theme-preview"></div><small class="csv-help">Your selected colours will be used by administrators and students.</small></div>
     </div>
     <div class="form-actions"><button class="btn" type="button" onclick="saveSchoolIdentity()">Save School Identity</button></div>
@@ -1226,10 +1228,10 @@ function showToast(message){
 // Route existing application alerts into a clean in-app toast instead of the browser's "This page says" dialog.
 window.alert=showToast;
 const SYSTEM_SETTINGS_KEY="mokel_system_settings_v1";
-const DEFAULT_SYSTEM_SETTINGS={schoolName:"Jewel Pride International School",schoolMotto:"",schoolAddress:"",schoolPhone:"",schoolEmail:"",schoolWebsite:"",schoolCode:"JEWEL-PRIDE",schoolLogo:"",primaryColor:"#173b70",accentColor:"#2878d0",academicYear:"",currentTerm:"First Term",termStart:"",termEnd:"",nextResumption:"",defaultDuration:60,defaultShuffle:true,defaultLockSubjects:false,resultFooter:"",signatory:""};
+const DEFAULT_SYSTEM_SETTINGS={schoolName:"Jewel Pride International School",schoolMotto:"",schoolAddress:"",schoolPhone:"",schoolEmail:"",schoolWebsite:"",schoolCode:"JEWEL-PRIDE",schoolLogo:"",primaryColor:"#173b70",accentColor:"#2878d0",academicYear:"",currentTerm:"First Term",termStart:"",termEnd:"",nextResumption:"",defaultDuration:60,defaultShuffle:true,defaultLockSubjects:false,workspaceFont:"Arial, sans-serif",resultFooter:"",signatory:""};
 function readSystemSettings(){try{const saved=JSON.parse(localStorage.getItem(SYSTEM_SETTINGS_KEY)||"{}");return {...DEFAULT_SYSTEM_SETTINGS,...(saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{})};}catch(e){return {...DEFAULT_SYSTEM_SETTINGS};}}
-function loadSystemSettingsIntoForm(){showSignaturePreview();const v=readSystemSettings();const fields={settingSchoolName:"schoolName",settingExamOfficer:"examOfficerName",settingWhatsApp:"supportWhatsApp",settingSchoolMotto:"schoolMotto",settingSchoolAddress:"schoolAddress",settingSchoolPhone:"schoolPhone",settingSchoolEmail:"schoolEmail",settingSchoolWebsite:"schoolWebsite",settingSchoolCode:"schoolCode",settingPrimaryColor:"primaryColor",settingAccentColor:"accentColor",settingAcademicYear:"academicYear",settingCurrentTerm:"currentTerm",settingTermStart:"termStart",settingTermEnd:"termEnd",settingNextResumption:"nextResumption",settingDefaultDuration:"defaultDuration",settingResultFooter:"resultFooter",settingSignatory:"signatory"};Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=v[key]??"";});document.getElementById("settingDefaultShuffle").checked=!!v.defaultShuffle;document.getElementById("settingDefaultLockSubjects").checked=!!v.defaultLockSubjects;renderSchoolLogoPreview(v.schoolLogo);updateSchoolThemePreview();applySchoolBranding();}
-async function saveSystemSettings(){const duration=Number(document.getElementById("settingDefaultDuration").value||60);if(!Number.isInteger(duration)||duration<1||duration>600){alert("Default assessment duration must be between 1 and 600 minutes.");return;}const email=document.getElementById("settingSchoolEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Enter a valid school email address.");return;}const proposedCode=(document.getElementById("settingSchoolCode")?.value||"").trim().toUpperCase();if(!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(proposedCode)){alert("Use letters and numbers, with optional hyphens, for the School Code.");return;}const currentCode=(readSystemSettings().schoolCode||getCode()||"JEWEL-PRIDE").toUpperCase();if(proposedCode!==currentCode&&!confirm("Changing the School Code will update the school login code. Continue?"))return;if(proposedCode!==currentCode){try{await updateSchoolCodeOnServer(proposedCode);}catch(e){alert(e.message||"The school code could not be updated.");return;}}const v={schoolName:document.getElementById("settingSchoolName").value.trim(),schoolMotto:document.getElementById("settingSchoolMotto").value.trim(),schoolAddress:document.getElementById("settingSchoolAddress").value.trim(),schoolPhone:document.getElementById("settingSchoolPhone").value.trim(),schoolEmail:email,schoolWebsite:document.getElementById("settingSchoolWebsite").value.trim(),schoolCode:(document.getElementById("settingSchoolCode")?.value||"JEWEL-PRIDE").trim().toUpperCase(),schoolLogo:readSystemSettings().schoolLogo||"",supportWhatsApp:document.getElementById("settingWhatsApp").value.trim(),examOfficerName:document.getElementById("settingExamOfficer").value.trim(),examOfficerSignature:readSystemSettings().examOfficerSignature||"",primaryColor:document.getElementById("settingPrimaryColor")?.value||"#173b70",accentColor:document.getElementById("settingAccentColor")?.value||"#2878d0",academicYear:document.getElementById("settingAcademicYear").value.trim(),currentTerm:document.getElementById("settingCurrentTerm").value,termStart:document.getElementById("settingTermStart").value,termEnd:document.getElementById("settingTermEnd").value,nextResumption:document.getElementById("settingNextResumption").value,defaultDuration:duration,defaultShuffle:document.getElementById("settingDefaultShuffle").checked,defaultLockSubjects:document.getElementById("settingDefaultLockSubjects").checked,resultFooter:document.getElementById("settingResultFooter").value.trim(),signatory:document.getElementById("settingSignatory").value.trim()};if(v.termStart&&v.termEnd&&v.termEnd<v.termStart){alert("Term end date cannot be earlier than term start date.");return;}try{localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(v));applySchoolBranding();renderSchoolLogoPreview(v.schoolLogo||"");updateSchoolThemePreview();const status=document.getElementById("settingsStatus");if(status)status.textContent="Settings saved successfully.";alert("System settings saved successfully.");}catch(e){alert("Settings could not be saved. Browser storage may be full.");}}
+function loadSystemSettingsIntoForm(){showSignaturePreview();const v=readSystemSettings();const fields={settingSchoolName:"schoolName",settingExamOfficer:"examOfficerName",settingWhatsApp:"supportWhatsApp",settingSchoolMotto:"schoolMotto",settingSchoolAddress:"schoolAddress",settingSchoolPhone:"schoolPhone",settingSchoolEmail:"schoolEmail",settingSchoolWebsite:"schoolWebsite",settingSchoolCode:"schoolCode",settingPrimaryColor:"primaryColor",settingAccentColor:"accentColor",settingWorkspaceFont:"workspaceFont",settingAcademicYear:"academicYear",settingCurrentTerm:"currentTerm",settingTermStart:"termStart",settingTermEnd:"termEnd",settingNextResumption:"nextResumption",settingDefaultDuration:"defaultDuration",settingResultFooter:"resultFooter",settingSignatory:"signatory"};Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=v[key]??"";});document.getElementById("settingDefaultShuffle").checked=!!v.defaultShuffle;document.getElementById("settingDefaultLockSubjects").checked=!!v.defaultLockSubjects;renderSchoolLogoPreview(v.schoolLogo);updateSchoolThemePreview();applySchoolBranding();}
+async function saveSystemSettings(){const duration=Number(document.getElementById("settingDefaultDuration").value||60);if(!Number.isInteger(duration)||duration<1||duration>600){alert("Default assessment duration must be between 1 and 600 minutes.");return;}const email=document.getElementById("settingSchoolEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Enter a valid school email address.");return;}const proposedCode=(document.getElementById("settingSchoolCode")?.value||"").trim().toUpperCase();if(!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(proposedCode)){alert("Use letters and numbers, with optional hyphens, for the School Code.");return;}const currentCode=(readSystemSettings().schoolCode||getCode()||"JEWEL-PRIDE").toUpperCase();if(proposedCode!==currentCode&&!confirm("Changing the School Code will update the school login code. Continue?"))return;if(proposedCode!==currentCode){try{await updateSchoolCodeOnServer(proposedCode);}catch(e){alert(e.message||"The school code could not be updated.");return;}}const v={schoolName:document.getElementById("settingSchoolName").value.trim(),schoolMotto:document.getElementById("settingSchoolMotto").value.trim(),schoolAddress:document.getElementById("settingSchoolAddress").value.trim(),schoolPhone:document.getElementById("settingSchoolPhone").value.trim(),schoolEmail:email,schoolWebsite:document.getElementById("settingSchoolWebsite").value.trim(),schoolCode:(document.getElementById("settingSchoolCode")?.value||"JEWEL-PRIDE").trim().toUpperCase(),schoolLogo:readSystemSettings().schoolLogo||"",supportWhatsApp:document.getElementById("settingWhatsApp").value.trim(),examOfficerName:document.getElementById("settingExamOfficer").value.trim(),examOfficerSignature:readSystemSettings().examOfficerSignature||"",primaryColor:document.getElementById("settingPrimaryColor")?.value||"#173b70",accentColor:document.getElementById("settingAccentColor")?.value||"#2878d0",workspaceFont:document.getElementById("settingWorkspaceFont")?.value||"Arial, sans-serif",academicYear:document.getElementById("settingAcademicYear").value.trim(),currentTerm:document.getElementById("settingCurrentTerm").value,termStart:document.getElementById("settingTermStart").value,termEnd:document.getElementById("settingTermEnd").value,nextResumption:document.getElementById("settingNextResumption").value,defaultDuration:duration,defaultShuffle:document.getElementById("settingDefaultShuffle").checked,defaultLockSubjects:document.getElementById("settingDefaultLockSubjects").checked,resultFooter:document.getElementById("settingResultFooter").value.trim(),signatory:document.getElementById("settingSignatory").value.trim()};if(v.termStart&&v.termEnd&&v.termEnd<v.termStart){alert("Term end date cannot be earlier than term start date.");return;}try{localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(v));applySchoolBranding();renderSchoolLogoPreview(v.schoolLogo||"");updateSchoolThemePreview();const status=document.getElementById("settingsStatus");if(status)status.textContent="Settings saved successfully.";alert("System settings saved successfully.");}catch(e){alert("Settings could not be saved. Browser storage may be full.");}}
 
 function applySchoolBranding(){
   const v=readSystemSettings();
@@ -1238,6 +1240,7 @@ function applySchoolBranding(){
   const logo=v.schoolLogo||"";
   document.documentElement.style.setProperty("--primary",v.primaryColor||"#173b70");
   document.documentElement.style.setProperty("--accent",v.accentColor||"#2878d0");
+  document.documentElement.style.setProperty("--workspace-font-family",v.workspaceFont||"Arial, sans-serif");
   const nameEl=document.getElementById("workspaceSchoolName");if(nameEl)nameEl.textContent=name;
   const mottoEl=document.getElementById("workspaceSchoolMotto");if(mottoEl)mottoEl.textContent=motto;
   const welcome=document.getElementById("dashboardSchoolWelcome");if(welcome)welcome.textContent="Welcome to "+name;
@@ -1288,7 +1291,7 @@ async function saveSchoolIdentity(){
   if(status)status.textContent="Saving school identity…";
   try{
     if(code!==oldCode)await updateSchoolCodeOnServer(code);
-    const updated={...old,schoolCode:code,primaryColor:document.getElementById("settingPrimaryColor").value,accentColor:document.getElementById("settingAccentColor").value};
+    const updated={...old,schoolCode:code,primaryColor:document.getElementById("settingPrimaryColor").value,accentColor:document.getElementById("settingAccentColor").value,workspaceFont:document.getElementById("settingWorkspaceFont")?.value||old.workspaceFont||"Arial, sans-serif"};
     localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify(updated));
     applySchoolBranding();updateSchoolThemePreview();
     if(status)status.textContent="School identity and login code updated successfully.";
@@ -3853,14 +3856,21 @@ const MK_HELP=[
  ['admin','sign|officer|logo|setting|whatsapp|code','Open Settings for the logo, School Code, exam officer, signature and WhatsApp number.'],
  ['admin','backup|restore','Open Settings and go to Save and Data Backup.']
 ];
-function mkAnswer(){
+let mkConversation=[];
+async function mkAnswer(){
   const input=document.getElementById('mkAsk'),q=input.value.trim();if(!q)return;
   const ws=document.getElementById('adminWorkspace'),visible=ws.style.display!=='none';
-  const role=visible?(ws.classList.contains('student-mode')?'student':'admin'):(/admin|teacher|release|register|create|add/i.test(q)?'admin':'student');
-  const hit=MK_HELP.find(x=>x[0]===role&&new RegExp('\\b('+x[1]+')','i').test(q));
-  mkSay(q,true);
-  mkSay(/^(hi|hello|hey|good (morning|afternoon|evening))\b/i.test(q)&&!hit?'Hello! What would you like help with?':hit?hit[2]:'I do not know that one yet. Try other words, or tap the WhatsApp button.');
-  input.value='';
+  const role=visible?(ws.classList.contains('student-mode')?'student':'school administrator'):'portal visitor';
+  mkSay(q,true);input.value='';
+  const waiting=document.createElement('p');waiting.textContent='Mokel Assistant is thinking…';waiting.id='mkThinking';document.getElementById('mkLog').appendChild(waiting);
+  try{
+    const settings=typeof readSystemSettings==='function'?readSystemSettings():{};
+    const summary='Role: '+role+'\nSchool: '+(settings.schoolName||'Mokel Assessment Hub school')+'\nPortal capabilities: student records, classes, subjects, question bank, assessments, CBT, results, school settings, file management and subscription/payment. Give clear step-by-step help. Never claim to have changed records or accessed live data.';
+    const response=await fetch(SB_URL+'/functions/v1/mokel-bot',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({question:q,summary,history:mkConversation.slice(-8)})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.answer)throw new Error(data.error||'The AI assistant is temporarily unavailable.');
+    waiting.remove();mkSay(data.answer);mkConversation.push({role:'user',text:q},{role:'model',text:data.answer});if(mkConversation.length>16)mkConversation=mkConversation.slice(-16);
+  }catch(error){waiting.remove();mkSay('I could not reach the AI assistant: '+error.message+' Please try again shortly.');}
 }
 document.getElementById('mkAsk').addEventListener('keydown',e=>{if(e.key==='Enter')mkAnswer();});
 function mkEvaluate(src,deg){
@@ -4208,14 +4218,15 @@ window.addEventListener('submit',async function(event){
  #dirScreen main{padding:14px}
 }
 @media(min-width:851px){#dirScreen .dir-mobile-menu,#dirScreen #dirTabs .dir-mobile-logout{display:none!important}}
+.dir-email-history-item{border-top:1px solid #e6eaf0;padding:12px 0}.dir-email-history-item p{overflow-wrap:anywhere}
 </style>
-<div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
+<div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="email" onclick="dirTab('email')">Email Centre</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
 <form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
 const NAMES={new:'New',contacted:'Contacted',needs_correction:'Needs correction',approved:'Approved',rejected:'Rejected'};
-let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='',dirPaymentRows=[],dirSettings={};
+let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='',dirPaymentRows=[],dirSettings={},dirEmailHistory=[];
 async function directorAuthRequest(path,method,body){
   if(!sbSession||!sbSession.access_token)throw new Error('Your Director session has expired. Please sign in again.');
   try{return await authCall(path,method,body,sbSession.access_token);}
@@ -4285,6 +4296,7 @@ async function refresh(){
   dirMessages=Array.isArray(data.feedback)?data.feedback:[];
   dirPaymentRows=Array.isArray(data.payments)?data.payments:[];
   dirSettings=data.settings||{};
+  try{dirEmailHistory=await sb('/rest/v1/rpc/mokel_director_email_history','POST',{});}catch(e){dirEmailHistory=[];}
 }
 function dirFail(e){if(/jwt|token|401|expired/i.test(e.message)){dirLogout();$('dirHint').textContent='Your session ended. Sign in again.';}else alert(e.message);}
 function load(){dirRows=readApps();draw();}
@@ -4366,17 +4378,35 @@ function dirTab(tab){
     schools.forEach(r=>{
       const c=card(),last=r.last_used||r.last_used_at;
       const dormant=!last||Date.now()-new Date(last).getTime()>=period*864e5;
-      el('h3',r.school_name,c);el('span',r.paused?'Paused':dormant?'Dormant':'Active',c,'tag');
+      el('h3',r.school_name,c);const accessState=r.access_state||'active';el('span',accessState==='terminated'?'Terminated':accessState==='suspended'?'Suspended':r.paused?'Paused':dormant?'Dormant':'Active',c,'tag');
       el('p','Code '+r.school_code+' • Last activity: '+(last?new Date(last).toLocaleDateString():'No activity recorded')+' • Trial ends '+(r.trial_ends||'not set')+' • '+(r.paid?'Paid':'Not paid'),c);
       el('p','Plan',c);const sel=el('select','',c);['Trial','Normal','Medium','Premium'].forEach(p=>sel.add(new Option(p,p)));sel.value=r.plan||'Trial';sel.onchange=()=>save(r.id,{plan:sel.value});
       const actions=el('div','',c,'dir-school-actions');
-      button(r.paused?'Reactivate school':'Pause school',actions,async()=>{
-        const reason=prompt(r.paused?'Reason for reactivation (optional):':'Reason for pausing this school (e.g. outstanding payment):',r.pause_reason||'');
+      if(accessState!=='terminated')button(accessState==='suspended'?'Reactivate school':'Suspend school',actions,async()=>{
+        const action=accessState==='suspended'?'reactivate':'suspend';
+        const reason=prompt(action==='reactivate'?'Reason for reactivation (optional):':'Reason for temporarily suspending this school:',r.access_reason||'');
         if(reason===null)return;
-        if(await save(r.id,{paused:!r.paused,pause_reason:reason,paused_at:r.paused?null:new Date().toISOString()}))dirTab('schools');
+        if(action==='suspend'&&!reason.trim()){alert('Enter a reason for suspension.');return;}
+        try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:action,p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
       },'alt');
-      button('Remove school',actions,async()=>{
-        if(!confirm('Permanently remove this school application record? Browser-stored student and assessment data on devices will not be erased.'))return;
+      if(accessState==='terminated'){
+        button('Reactivate terminated school',actions,async()=>{
+          if(!confirm('Reactivate '+r.school_name+'? Its stored records will remain unchanged; staff will need to sign in again.'))return;
+          const reason=prompt('Reason for reactivation (optional):','');if(reason===null)return;
+          try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:'reactivate',p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
+        });
+      }else{
+        button('Terminate service (retain records)',actions,async()=>{
+          const reason=prompt('Reason for terminating service. This blocks access but does NOT delete school records:','');
+          if(reason===null)return;if(!reason.trim()){alert('Enter a termination reason.');return;}
+          if(!confirm('Terminate Mokel service for '+r.school_name+'? All school records will be retained. This can later be reactivated by the Director.'))return;
+          try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:'terminate',p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
+        },'alt');
+      }
+      button('Permanently delete school',actions,async()=>{
+        if(!confirm('PERMANENT DELETION: This invokes the existing school-removal procedure and may remove linked records. Continue only if you have an authorised retention/deletion basis.'))return;
+        const confirmCode=prompt('Type the exact school code '+r.school_code+' to confirm permanent deletion:');
+        if(confirmCode!==r.school_code)return;
         try{await sb('/rest/v1/rpc/mokel_remove_school','POST',{p_school_code:r.school_code});await refresh();dirTab('schools');}catch(e){dirFail(e);}
       },'alt');
       contact(r,c,'school','Hello '+r.contact_name+', this is Mokel Assessment Hub checking on '+r.school_name+'.');
@@ -4399,6 +4429,39 @@ function dirTab(tab){
         button('Approve payment',c,async()=>{try{await sb('/rest/v1/rpc/mokel_review_payment','POST',{p_payment_id:p.id,p_approve:true,p_note:note.value});await refresh();dirTab('payments');}catch(e){alert(e.message);}});
         button('Reject payment',c,async()=>{if(!note.value.trim()){alert('Enter a reason for rejection.');return;}try{await sb('/rest/v1/rpc/mokel_review_payment','POST',{p_payment_id:p.id,p_approve:false,p_note:note.value});await refresh();dirTab('payments');}catch(e){alert(e.message);}},'alt');
       }
+    });
+  }
+  if(tab==='email'){
+    const c=card();el('h2','Director Email Centre',c);
+    el('p','Send an announcement to every approved school or select specific schools. Each recipient is sent an individual message, and delivery results are saved in the campaign history.',c);
+    const allWrap=el('label','',c);allWrap.style.display='flex';allWrap.style.alignItems='center';allWrap.style.gap='9px';
+    const all=el('input','',allWrap);all.type='checkbox';all.id='dirEmailAll';all.checked=true;el('span','Send to all approved schools',allWrap);
+    const schoolLabel=el('label','Select individual schools',c);schoolLabel.htmlFor='dirEmailSchools';
+    const select=el('select','',c);select.id='dirEmailSchools';select.multiple=true;select.size=6;select.style.width='100%';select.style.minHeight='130px';
+    schools.forEach(r=>{const opt=new Option((r.school_name||'School')+' — '+(r.school_code||'')+' — '+(r.email||'No email'),r.school_code);select.add(opt);});
+    select.disabled=true;all.onchange=()=>{select.disabled=all.checked;};
+    const subjectLabel=el('label','Subject',c);const subject=el('input','',c);subject.maxLength=180;subject.placeholder='e.g. Important Mokel Assessment Hub update';subject.style.width='100%';
+    const messageLabel=el('label','Message',c);const message=el('textarea','',c);message.maxLength=12000;message.rows=7;message.placeholder='Write your announcement here…';message.style.width='100%';
+    const status=el('p','',c);status.setAttribute('role','status');
+    button('Send announcement',c,async()=>{
+      if(!subject.value.trim()||!message.value.trim()){status.textContent='Enter both a subject and a message.';return;}
+      const selected=[...select.selectedOptions].map(o=>o.value);
+      if(!all.checked&&!selected.length){status.textContent='Select at least one school or choose all approved schools.';return;}
+      if(!confirm(all.checked?'Send this email to all approved schools?':'Send this email to '+selected.length+' selected school(s)?'))return;
+      status.textContent='Sending messages…';
+      try{
+        const result=await sb('/functions/v1/mokel-email','POST',{subject:subject.value.trim(),message:message.value.trim(),all_schools:all.checked,school_codes:selected});
+        status.textContent='Campaign complete: '+result.sent_count+' sent, '+result.failed_count+' failed.';
+        subject.value='';message.value='';await refresh();dirTab('email');
+      }catch(e){status.textContent='Email could not be sent: '+e.message;}
+    });
+    const history=card();el('h2','Email campaign history',history);
+    if(!Array.isArray(dirEmailHistory)||!dirEmailHistory.length)el('p','No email campaigns have been recorded yet.',history);
+    (Array.isArray(dirEmailHistory)?dirEmailHistory:[]).forEach(row=>{
+      const item=el('div','',history,'dir-email-history-item');el('h3',row.subject||'Untitled campaign',item);
+      el('p',(row.audience==='all_approved_schools'?'All approved schools':'Selected schools')+' • '+new Date(row.created_at).toLocaleString(),item);
+      el('p',String(row.sent_count||0)+' sent • '+String(row.failed_count||0)+' failed • '+String(row.recipient_count||0)+' recipients',item);
+      if(Array.isArray(row.recipients)){const details=el('details','',item);el('summary','View recipient details',details);row.recipients.forEach(rec=>el('p',(rec.school_name||rec.school_code||'School')+' — '+(rec.email||'')+' — '+(rec.status||'unknown')+(rec.error?' — '+rec.error:''),details));}
     });
   }
   if(tab==='settings'){
@@ -4456,6 +4519,19 @@ function showSchoolPayments(button){
   else{ensureSchoolSubscriptionPanel();setTimeout(()=>{const p=document.getElementById('mokelSchoolSubscriptionPanel');if(p){p.style.display='block';p.scrollIntoView({block:'start',behavior:'smooth'});}},50);}
   const title=document.getElementById('pageTitle');if(title)title.textContent='Subscription & Payment';
   document.getElementById('sidebar')?.classList.remove('open');
+  // Refresh the subscription, official bank details and payment history whenever this page opens.
+  const summary=document.getElementById('mokelSubSummary');
+  if(summary)summary.textContent='Loading subscription information…';
+  loadSchoolSubscription().catch(error=>{
+    console.error('Could not load school payment information:',error);
+    const message=error?.message||'Please check your connection and try again.';
+    const sub=document.getElementById('mokelSubSummary');
+    const bank=document.getElementById('mokelBankDetails');
+    const history=document.getElementById('mokelSchoolPaymentHistory');
+    if(sub)sub.textContent='Subscription information could not be loaded.';
+    if(bank){bank.textContent='';const h=document.createElement('h3');h.textContent='Official payment details';const p=document.createElement('p');p.textContent=message;bank.append(h,p);}
+    if(history)history.textContent='Payment history could not be loaded. '+message;
+  });
 }
 async function loadSchoolSubscription(){
   const panel=document.getElementById('mokelSchoolSubscriptionPanel');if(!panel)return;

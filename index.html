@@ -3805,6 +3805,12 @@ body.mk-portal #mkLog p{background:var(--mkdeep)!important}#mkLog p.me{border-co
 body.mk-portal #mkHelp #mkSend{background:var(--primary)!important;color:#fff!important;text-shadow:0 1px 2px #000}
 body.mk-portal #mkHelp .mk-row input{border-color:var(--primary)!important}
 body.mk-portal #mkCalc button,body.mk-portal #mkCalc input{background:var(--mkdeep)!important;color:#fff!important;border-color:var(--primary)!important}
+/* Inline voice transcription: use the existing message composer. */
+#mkHelp #mkMic{width:42px;height:42px;min-width:42px;display:flex;align-items:center;justify-content:center;padding:9px;border-radius:12px;background:#fff!important;color:#1d2735!important;border:1px solid #d8dee8!important;}
+#mkHelp #mkMic.listening{background:#fff!important;color:#1d2735!important;}
+#mkHelp #mkMic svg{width:21px;height:21px;}
+#mkHelp #mkMic .mk-stop-icon{width:12px;height:12px;background:#1d2735;border-radius:2px;display:block;}
+#mkHelp #mkMic.paused{background:#fff!important;color:#1d2735!important;}
 </style>
 <div class="mk-box" id="mkCalc"><strong>Calculator</strong> <button type="button" id="mkMode">DEG</button> <button type="button" onclick="mkToggle('mkCalc')">×</button>
   <input id="mkExpr" aria-label="Calculation" autocomplete="off"><div class="mk-keys" id="mkKeys"></div>
@@ -3817,9 +3823,22 @@ function mkToggle(id){
   const box=document.getElementById(id),open=!box.classList.contains('open');
   document.querySelectorAll('.mk-box').forEach(b=>b.classList.remove('open'));box.classList.toggle('open',open);
   if(id==='mkHelp'&&open){
-    const who=loggedInStudent?' '+[loggedInStudent.firstName,loggedInStudent.lastName].filter(Boolean).join(' '):'';
     const log=document.getElementById('mkLog');
-    if(log.dataset.who!==who||!log.children.length){log.textContent='';log.dataset.who=who;mkSay('Hello'+who+'. Ask me how to use the portal, for example: "add a student" or "download my report". You can type or tap the microphone.');}
+    const ws=document.getElementById('adminWorkspace');
+    const inPortal=ws&&ws.style.display!=='none';
+    const studentMode=!!(inPortal&&ws.classList.contains('student-mode'));
+    const settings=typeof readSystemSettings==='function'?readSystemSettings():{};
+    const schoolName=String(settings.schoolName||'').trim();
+    const who=studentMode&&loggedInStudent?' '+[loggedInStudent.firstName,loggedInStudent.lastName].filter(Boolean).join(' '):'';
+    const contextKey=(inPortal?(studentMode?'student':'administrator'):'public')+'|'+schoolName+'|'+who;
+    if(log.dataset.context!==contextKey||!log.children.length){
+      log.textContent='';log.dataset.context=contextKey;
+      let greeting='Hello'+who+'. I am Mokel Assistant, the support assistant for Mokel Assessment Hub. I can explain the platform, its features and how to use them.';
+      if(!inPortal) greeting='Welcome to Mokel Assessment Hub. I am Mokel Assistant. I can explain the platform, its assessment and school-management features, subscription plans, and how schools can get started. What would you like to know?';
+      else if(studentMode) greeting='Hello'+who+'. I am Mokel Assistant for Mokel Assessment Hub. I can help you understand student login, assessments, CBT instructions, results and reports.';
+      else greeting='Hello. I am Mokel Assistant for Mokel Assessment Hub. I can guide you through school administration, staff and student access, classes, subjects, question banks, assessments, CBT, results, reports, settings and troubleshooting.';
+      mkSay(greeting);
+    }
   }
   if(!open&&window.mkStopVoice)window.mkStopVoice();
 }
@@ -3829,16 +3848,169 @@ document.getElementById('mkWhats').addEventListener('click',function(event){
   this.href='https://wa.me/'+n+'?text='+encodeURIComponent((window.mokelDirectorWhatsAppGreeting||'Hello, I need assistance with Mokel.'));
 });
 (function(){
-  const mic=document.getElementById('mkMic'),Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-  window.mkStopVoice=()=>{if(rec){rec.onresult=null;rec.abort();}};
-  mic.onclick=function(){
-    if(!Speech){mkSay('Voice typing is not supported in this browser. Try Chrome, or type your question.');return;}
-    if(rec){rec.stop();return;}
-    rec=new Speech();rec.lang='en-NG';rec.interimResults=false;
-    rec.onresult=e=>{document.getElementById('mkAsk').value=e.results[0][0].transcript;mkAnswer();};
-    rec.onerror=e=>{if(e.error!=='aborted')mkSay(e.error==='not-allowed'?'Please allow microphone access, then try again.':'I could not hear that. Try again or type your question.');};
-    rec.onend=()=>{rec=null;mic.classList.remove('listening');};
-    try{rec.start();mic.classList.add('listening');}catch(e){rec=null;mkSay('The microphone could not start.');}
+  const mic=document.getElementById('mkMic');
+  const input=document.getElementById('mkAsk');
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let recognition=null;
+  let recording=false;
+  let paused=false;
+  let finalText='';
+  let interimText='';
+  let typedBeforeRecording='';
+  let startedAt=0;
+  let elapsedBeforePause=0;
+  let timerHandle=null;
+  let generation=0;
+
+  function elapsed(){
+    return elapsedBeforePause+(recording?Math.floor((Date.now()-startedAt)/1000):0);
+  }
+
+  function paintInput(){
+    const spoken=(finalText+' '+interimText).trim();
+    input.value=[typedBeforeRecording,spoken].filter(Boolean).join(typedBeforeRecording&&spoken?' ':'');
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+
+  function setMicState(){
+    mic.classList.toggle('listening',recording&&!paused);
+    mic.classList.toggle('paused',paused);
+    if(recording&&!paused){
+      mic.innerHTML='<span class="mk-stop-icon" aria-hidden="true"></span>';
+      mic.setAttribute('aria-label','Pause voice transcription');
+      mic.title='Pause voice transcription';
+    }else if(paused){
+      mic.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
+      mic.setAttribute('aria-label','Resume voice transcription');
+      mic.title='Resume voice transcription';
+    }else{
+      mic.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+      mic.setAttribute('aria-label','Speak your question');
+      mic.title='Speak your question';
+    }
+  }
+
+  function stopRecognition(){
+    const current=recognition;
+    recognition=null;
+    if(current){
+      current.onresult=null;
+      current.onend=null;
+      try{current.stop();}catch(e){}
+    }
+  }
+
+  function startRecognition(token){
+    if(!Speech){
+      recording=false;paused=false;setMicState();
+      alert('Speech recognition is not supported in this browser. Please use a supported browser and allow microphone access.');
+      return;
+    }
+    try{
+      const r=new Speech();
+      recognition=r;
+      r.lang='en-NG';
+      r.continuous=true;
+      r.interimResults=true;
+      r.onresult=function(event){
+        if(token!==generation)return;
+        interimText='';
+        for(let i=event.resultIndex;i<event.results.length;i++){
+          const phrase=event.results[i][0].transcript.trim();
+          if(event.results[i].isFinal) finalText=(finalText+' '+phrase).trim();
+          else interimText=(interimText+' '+phrase).trim();
+        }
+        paintInput();
+      };
+      r.onerror=function(event){
+        if(token!==generation)return;
+        if(event.error==='not-allowed'||event.error==='service-not-allowed'){
+          recording=false;paused=false;stopRecognition();clearInterval(timerHandle);timerHandle=null;setMicState();
+          alert('Microphone permission was denied. Allow microphone access in your browser settings and try again.');
+        }
+      };
+      r.onend=function(){
+        if(token!==generation||recognition!==r)return;
+        recognition=null;
+        if(recording&&!paused&&elapsed()<120){
+          setTimeout(()=>{if(token===generation&&recording&&!paused&&!recognition)startRecognition(token);},180);
+        }else if(recording&&!paused){
+          pauseRecording();
+        }
+      };
+      r.start();
+    }catch(error){
+      recording=false;paused=false;recognition=null;clearInterval(timerHandle);timerHandle=null;setMicState();
+      alert('The microphone could not start. Please check microphone permission and try again.');
+    }
+  }
+
+  function pauseRecording(){
+    if(!recording||paused)return;
+    elapsedBeforePause=Math.min(120,elapsed());
+    recording=false;paused=true;
+    if(interimText){finalText=(finalText+' '+interimText).trim();interimText='';}
+    stopRecognition();
+    setMicState();
+    paintInput();
+  }
+
+  function resumeRecording(){
+    if(!paused||elapsedBeforePause>=120)return;
+    paused=false;recording=true;startedAt=Date.now();
+    setMicState();
+    startRecognition(generation);
+  }
+
+  function finishAtLimit(){
+    if(!recording)return;
+    elapsedBeforePause=120;recording=false;paused=false;
+    if(interimText){finalText=(finalText+' '+interimText).trim();interimText='';}
+    stopRecognition();clearInterval(timerHandle);timerHandle=null;
+    setMicState();paintInput();
+  }
+
+  function startRecording(){
+    if(!Speech){
+      alert('Speech recognition is not supported in this browser. Please use a supported browser.');
+      return;
+    }
+    typedBeforeRecording=input.value.trim();
+    finalText='';interimText='';elapsedBeforePause=0;
+    generation++;
+    startedAt=Date.now();recording=true;paused=false;
+    setMicState();
+    startRecognition(generation);
+    clearInterval(timerHandle);
+    timerHandle=setInterval(()=>{
+      if(recording&&elapsed()>=120)finishAtLimit();
+    },250);
+  }
+
+  mic.addEventListener('click',function(){
+    if(recording&&!paused){pauseRecording();return;}
+    if(paused){resumeRecording();return;}
+    startRecording();
+  });
+
+  // Sending uses the existing Send button and mkAnswer() handler.
+  // Stop recognition before sending so the input cannot change mid-submit.
+  const send=document.getElementById('mkSend');
+  send.addEventListener('click',function(){
+    if(recording&&!paused)pauseRecording();
+    if(paused){paused=false;recording=false;stopRecognition();clearInterval(timerHandle);timerHandle=null;setMicState();}
+  },true);
+
+  input.addEventListener('keydown',function(event){
+    if(event.key==='Enter'&&!event.shiftKey&&recording&&!paused){
+      pauseRecording();
+    }
+  },true);
+
+  window.mkStopVoice=function(){
+    generation++;recording=false;paused=false;
+    stopRecognition();clearInterval(timerHandle);timerHandle=null;
+    setMicState();
   };
 })();
 // [role, keywords, answer]
@@ -3865,7 +4037,7 @@ async function mkAnswer(){
   const waiting=document.createElement('p');waiting.textContent='Mokel Assistant is thinking…';waiting.id='mkThinking';document.getElementById('mkLog').appendChild(waiting);
   try{
     const settings=typeof readSystemSettings==='function'?readSystemSettings():{};
-    const summary='Role: '+role+'\nSchool: '+(settings.schoolName||'Mokel Assessment Hub school')+'\nPortal capabilities: student records, classes, subjects, question bank, assessments, CBT, results, school settings, file management and subscription/payment. Give clear step-by-step help. Never claim to have changed records or accessed live data.';
+    const summary='PRODUCT: Mokel Assessment Hub, a school assessment and administration platform. This is NOT Mokel Mathematics Academy.\\nCURRENT CONTEXT: '+(visible?'Authenticated school workspace':'Public Mokel Assessment Hub website')+'\\nROLE: '+role+'\\nSCHOOL: '+(settings.schoolName||'Not specified')+'\\nPUBLIC WEBSITE: Explain the actual Mokel Assessment Hub product, its school plans (Normal, Medium and Premium), onboarding and contact/support options. Do not assume the visitor is a student or administrator.\\nPLATFORM FEATURES: School setup and settings; administrator, staff and student login; staff/student accounts and access troubleshooting; student records; classes and sections; subjects; question bank and Excel/CSV question import; assessment creation and configuration; tests and examinations; computer-based testing (CBT); automatic objective marking; theory marking where enabled; results, performance views and reports; file management; subscription and payment information; backup and restore.\\nSUPPORT RULES: Give role-appropriate, step-by-step guidance. For login issues, first identify whether the person is a student, teacher/staff member or school administrator, then explain checks relevant to that role. Do not invent menu items, features, prices, school details or payment status. Never claim to have changed records or accessed live data.';
     const response=await fetch(SB_URL+'/functions/v1/mokel-bot',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({question:q,summary,history:mkConversation.slice(-8)})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.answer)throw new Error(data.error||'The AI assistant is temporarily unavailable.');

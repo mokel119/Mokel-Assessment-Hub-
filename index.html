@@ -3780,7 +3780,6 @@ a.mk-fab span{font-size:11px}
 .mk-icons a.mk-fab i{display:inline-block}
 .mk-icons a.mk-fab span{display:none}
 #mkCalcButton{font-size:24px!important}
-#mkHelp #mkMic.listening{background:#c62828}
 .sidebar.open{overflow-y:auto;overscroll-behavior:contain;height:100vh;height:100dvh;box-sizing:border-box}
 html:has(.sidebar.open),body:has(.sidebar.open){overflow:hidden!important}
 .mk-box button,.mk-box input,.mk-box a{font:14px Arial;padding:9px;border-radius:7px;border:1px solid #ccd5e2;background:#f5f8fc;color:#182033}
@@ -3795,7 +3794,7 @@ html:has(.sidebar.open),body:has(.sidebar.open){overflow:hidden!important}
 <div class="mk-box" id="mkHelp">
   <div class="mk-head"><strong>Mokel Assistant</strong><button type="button" aria-label="Close" onclick="mkToggle('mkHelp')">✕</button></div>
   <div id="mkLog" aria-live="polite"></div>
-  <div class="mk-row"><input id="mkAsk" placeholder="Type your question" aria-label="Your question"><button type="button" id="mkMic" aria-label="Speak your question"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="mkSend" onclick="mkAnswer()">Send</button></div>
+  <div class="mk-row"><textarea id="mkAsk" rows="1" placeholder="Type your question" aria-label="Your question"></textarea><button type="button" id="mkMic" aria-label="Speak your question"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="mkSend" onclick="mkAnswer()">Send</button></div>
 </div>
 <style>
 :root{--mkdark:color-mix(in srgb,var(--primary) 45%,#111a26);--mkdeep:color-mix(in srgb,var(--primary) 25%,#0b1018)}
@@ -3806,11 +3805,14 @@ body.mk-portal #mkHelp #mkSend{background:var(--primary)!important;color:#fff!im
 body.mk-portal #mkHelp .mk-row input{border-color:var(--primary)!important}
 body.mk-portal #mkCalc button,body.mk-portal #mkCalc input{background:var(--mkdeep)!important;color:#fff!important;border-color:var(--primary)!important}
 /* Inline voice transcription: use the existing message composer. */
-#mkHelp #mkMic{width:42px;height:42px;min-width:42px;display:flex;align-items:center;justify-content:center;padding:9px;border-radius:12px;background:#fff!important;color:#1d2735!important;border:1px solid #d8dee8!important;}
-#mkHelp #mkMic.listening{background:#fff!important;color:#1d2735!important;}
+#mkHelp .mk-row{align-items:flex-end}
+#mkHelp .mk-row textarea{flex:1;min-width:0;width:0;min-height:42px;max-height:132px;resize:none;overflow-y:auto;box-sizing:border-box;margin:0;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;padding:11px 12px;font:inherit;line-height:1.45;outline:none}
+#mkHelp .mk-row textarea::placeholder{color:color-mix(in srgb,currentColor 58%,transparent)}
+#mkHelp #mkMic{width:40px;height:40px;min-width:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;background:transparent!important;color:inherit!important;border:1px solid color-mix(in srgb,currentColor 28%,transparent)!important;}
 #mkHelp #mkMic svg{width:21px;height:21px;}
-#mkHelp #mkMic .mk-stop-icon{width:12px;height:12px;background:#1d2735;border-radius:2px;display:block;}
-#mkHelp #mkMic.paused{background:#fff!important;color:#1d2735!important;}
+#mkHelp #mkMic .mk-stop-icon{width:11px;height:11px;background:#fff;border-radius:1px;display:block;}
+#mkHelp #mkMic.listening{background:transparent!important;color:inherit!important;}
+#mkHelp #mkMic.paused{background:transparent!important;color:inherit!important;}
 </style>
 <div class="mk-box" id="mkCalc"><strong>Calculator</strong> <button type="button" id="mkMode">DEG</button> <button type="button" onclick="mkToggle('mkCalc')">×</button>
   <input id="mkExpr" aria-label="Calculation" autocomplete="off"><div class="mk-keys" id="mkKeys"></div>
@@ -3875,21 +3877,27 @@ document.getElementById('mkWhats').addEventListener('click',function(event){
   function setMicState(){
     mic.classList.toggle('listening',recording&&!paused);
     mic.classList.toggle('paused',paused);
+    // One control only: microphone when idle/paused, white square while recording.
     if(recording&&!paused){
       mic.innerHTML='<span class="mk-stop-icon" aria-hidden="true"></span>';
       mic.setAttribute('aria-label','Pause voice transcription');
       mic.title='Pause voice transcription';
-    }else if(paused){
-      mic.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>';
-      mic.setAttribute('aria-label','Resume voice transcription');
-      mic.title='Resume voice transcription';
     }else{
       mic.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-      mic.setAttribute('aria-label','Speak your question');
-      mic.title='Speak your question';
+      mic.setAttribute('aria-label',paused?'Resume voice transcription':'Speak your question');
+      mic.title=paused?'Resume voice transcription':'Speak your question';
     }
   }
 
+  function resizeComposer(){
+    input.style.height='auto';
+    const lineHeight=parseFloat(getComputedStyle(input).lineHeight)||21;
+    const maxHeight=lineHeight*5+22;
+    input.style.height=Math.min(input.scrollHeight,maxHeight)+'px';
+    input.style.overflowY=input.scrollHeight>maxHeight?'auto':'hidden';
+  }
+  input.addEventListener('input',resizeComposer);
+  resizeComposer();
   function stopRecognition(){
     const current=recognition;
     recognition=null;
@@ -4001,12 +4009,6 @@ document.getElementById('mkWhats').addEventListener('click',function(event){
     if(paused){paused=false;recording=false;stopRecognition();clearInterval(timerHandle);timerHandle=null;setMicState();}
   },true);
 
-  input.addEventListener('keydown',function(event){
-    if(event.key==='Enter'&&!event.shiftKey&&recording&&!paused){
-      pauseRecording();
-    }
-  },true);
-
   window.mkStopVoice=function(){
     generation++;recording=false;paused=false;
     stopRecognition();clearInterval(timerHandle);timerHandle=null;
@@ -4033,7 +4035,8 @@ async function mkAnswer(){
   const input=document.getElementById('mkAsk'),q=input.value.trim();if(!q)return;
   const ws=document.getElementById('adminWorkspace'),visible=ws.style.display!=='none';
   const role=visible?(ws.classList.contains('student-mode')?'student':'school administrator'):'portal visitor';
-  mkSay(q,true);input.value='';
+  if(window.mkStopVoice)window.mkStopVoice();
+  mkSay(q,true);input.value='';input.style.height='42px';input.style.overflowY='hidden';
   const waiting=document.createElement('p');waiting.textContent='Mokel Assistant is thinking…';waiting.id='mkThinking';document.getElementById('mkLog').appendChild(waiting);
   try{
     const settings=typeof readSystemSettings==='function'?readSystemSettings():{};
@@ -4044,7 +4047,7 @@ async function mkAnswer(){
     waiting.remove();mkSay(data.answer);mkConversation.push({role:'user',text:q},{role:'model',text:data.answer});if(mkConversation.length>16)mkConversation=mkConversation.slice(-16);
   }catch(error){waiting.remove();mkSay('I could not reach the AI assistant: '+error.message+' Please try again shortly.');}
 }
-document.getElementById('mkAsk').addEventListener('keydown',e=>{if(e.key==='Enter')mkAnswer();});
+document.getElementById('mkAsk').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mkAnswer();}});
 function mkEvaluate(src,deg){
   const t=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/√/g,'sqrt').match(/\d*\.?\d+|[a-z]+|\S/g)||[];let i=0;
   const rad=x=>deg?x*Math.PI/180:x,inv=x=>deg?x*180/Math.PI:x;

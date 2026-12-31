@@ -286,6 +286,11 @@ td{background:white}
 .public-footer .footer-brand>strong{font-size:20px;letter-spacing:1.5px}.public-footer .footer-brand>span{color:#c9bfdc}
 .public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}
 .public-footer .footer-copy{align-self:end;color:#c9bfdc}
+.public-footer .footer-brand>.footer-product-name{font-size:16px!important;letter-spacing:0!important;font-weight:800!important;text-transform:none!important;color:#fff!important}
+.public-footer .footer-copy{line-height:1.7}
+.public-footer .footer-product-credit{margin-top:5px;color:#c9bfdc;font-size:11px;letter-spacing:.15px}
+.topbar #administratorHead{margin-left:auto;white-space:nowrap}
+.topbar #pageTitle{font-weight:700}
 #mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1120px)!important;margin:22px auto!important;padding:0!important;border:1px solid var(--border,#e5eaf1)!important;border-radius:12px!important;background:#fff!important;box-shadow:0 5px 18px rgba(16,24,40,.045)!important;overflow:hidden;font-family:var(--workspace-font-family,Arial,sans-serif)!important;color:var(--text,#1d2939)!important}
 #mokelSchoolSubscriptionPanel,#mokelSchoolSubscriptionPanel *{font-family:var(--workspace-font-family,Arial,sans-serif)!important;box-sizing:border-box}
 #mokelSchoolSubscriptionPanel .mokel-pay-head{padding:23px 25px;background:linear-gradient(115deg,color-mix(in srgb,var(--primary,#173b70) 8%,white),#fff 78%);border-bottom:1px solid var(--border,#e5eaf1);border-left:4px solid var(--primary,#173b70);color:var(--text,#1d2939)}
@@ -403,9 +408,9 @@ td{background:white}
     <button class="public-btn" style="background:#fff;color:#4c2898" type="button" onclick="openSchoolApplication()">Apply for school access</button>
   </section>
   <footer class="public-footer" id="mokelPublicFooter">
-  <div class="footer-brand"><strong>MOKEL</strong><span>Assessment management made clearer.</span><button type="button" class="public-btn public-btn-outline" onclick="openDirector()">Director</button></div>
+  <div class="footer-brand"><strong class="footer-product-name">Mokel Assessment Hub</strong><span>Assessment management made clearer.</span><button type="button" class="public-btn public-btn-outline" onclick="openDirector()">Director</button></div>
   <div class="footer-contact"><strong>Contact &amp; Support</strong><a id="mokelFooterEmail" href="mailto:hello@mokel.com">hello@mokel.com</a><a id="mokelFooterWhatsApp" href="#" target="_blank" rel="noopener" hidden>WhatsApp support</a><span id="mokelFooterPhone" hidden></span></div>
-  <div class="footer-copy">© <span id="publicYear"></span> Mokel. All rights reserved.</div>
+  <div class="footer-copy"><div>© <span id="publicYear"></span> Mokel Assessment Hub. All rights reserved.</div><div class="footer-product-credit">Product of Mokel Technologies</div></div>
 </footer>
 </section>
 
@@ -546,7 +551,7 @@ td{background:white}
     <button class="mobile-menu" onclick="toggleMenu()">☰</button>
     <h2 id="pageTitle">Dashboard</h2>
   </div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="admin">Administrator</div><button class="btn small secondary" type="button" onclick="administratorLogout()">Log Out</button></div>
+  <div id="administratorHead" style="display:flex;align-items:center;gap:8px"><div class="admin">Administrator</div><button class="btn small secondary" type="button" onclick="administratorLogout()">Log Out</button></div>
   <div id="studentHead" style="display:flex;align-items:center;gap:8px"><div class="admin">Student</div><button class="btn small secondary" type="button" onclick="leaveStudentPortal()">Log Out</button></div>
 </header>
 
@@ -4698,6 +4703,8 @@ function showSchoolPayments(button){
   if(panel){panel.style.display='block';panel.scrollIntoView({block:'start',behavior:'smooth'});}
   else{ensureSchoolSubscriptionPanel();setTimeout(()=>{const p=document.getElementById('mokelSchoolSubscriptionPanel');if(p){p.style.display='block';p.scrollIntoView({block:'start',behavior:'smooth'});}},50);}
   const title=document.getElementById('pageTitle');if(title)title.textContent='Subscription & Payment';
+  const adminHead=document.getElementById('administratorHead');if(adminHead)adminHead.style.display='flex';
+  const studentHead=document.getElementById('studentHead');if(studentHead)studentHead.style.display='none';
   document.getElementById('sidebar')?.classList.remove('open');
   // Refresh the subscription, official bank details and payment history whenever this page opens.
   const summary=document.getElementById('mokelSubSummary');

@@ -286,30 +286,35 @@ td{background:white}
 .public-footer .footer-brand>strong{font-size:20px;letter-spacing:1.5px}.public-footer .footer-brand>span{color:#c9bfdc}
 .public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}
 .public-footer .footer-copy{align-self:end;color:#c9bfdc}
-#mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1120px)!important;margin:24px auto!important;padding:0!important;border:1px solid #e8e0f4!important;border-radius:18px!important;background:#faf8ff!important;box-shadow:0 12px 32px rgba(57,33,111,.07)!important;overflow:hidden;font-family:var(--workspace-font-family,Arial,sans-serif)!important;color:#241642!important}
-#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:24px 26px;background:radial-gradient(circle at 92% 10%,rgba(225,211,255,.85),transparent 34%),linear-gradient(120deg,#f8f5ff,#fff 72%);border-bottom:1px solid #eee8f7;color:#241642}
-#mokelSchoolSubscriptionPanel .mokel-pay-head h2{margin:0 0 7px;color:#241642;font-size:clamp(21px,2.4vw,26px);letter-spacing:-.45px}
-#mokelSchoolSubscriptionPanel .mokel-pay-head p{margin:0;color:#69647a;font-size:14px;line-height:1.6}
-#mokelSchoolSubscriptionPanel .mokel-pay-body{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;padding:20px}
-#mokelSchoolSubscriptionPanel .mokel-pay-card{background:#fff;border:1px solid #ebe5f3;border-radius:14px;padding:20px;min-width:0;box-shadow:0 4px 16px rgba(57,33,111,.035)}
-#mokelSchoolSubscriptionPanel .mokel-pay-card h3{margin:0 0 13px;color:#39216f;font-size:16px;letter-spacing:-.15px}
-#mokelSchoolSubscriptionPanel #mokelSubSummary{padding:14px 15px;background:#f4efff;border:1px solid #e6dcfa;border-radius:10px;color:#39216f;font-weight:600;line-height:1.65}
+#mokelSchoolSubscriptionPanel{width:min(calc(100% - 32px),1120px)!important;margin:22px auto!important;padding:0!important;border:1px solid var(--border,#e5eaf1)!important;border-radius:12px!important;background:#fff!important;box-shadow:0 5px 18px rgba(16,24,40,.045)!important;overflow:hidden;font-family:var(--workspace-font-family,Arial,sans-serif)!important;color:var(--text,#1d2939)!important}
+#mokelSchoolSubscriptionPanel,#mokelSchoolSubscriptionPanel *{font-family:var(--workspace-font-family,Arial,sans-serif)!important;box-sizing:border-box}
+#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:23px 25px;background:linear-gradient(115deg,color-mix(in srgb,var(--primary,#173b70) 8%,white),#fff 78%);border-bottom:1px solid var(--border,#e5eaf1);border-left:4px solid var(--primary,#173b70);color:var(--text,#1d2939)}
+#mokelSchoolSubscriptionPanel .mokel-pay-head h2{margin:0 0 7px;color:var(--primary,#173b70);font-size:clamp(21px,2.4vw,26px);letter-spacing:-.35px;font-weight:750}
+#mokelSchoolSubscriptionPanel .mokel-pay-head p{margin:0;color:var(--muted,#667085);font-size:14px;line-height:1.65}
+#mokelSchoolSubscriptionPanel .mokel-pay-body{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;padding:18px}
+#mokelSchoolSubscriptionPanel .mokel-pay-card{background:#fff;border:1px solid var(--border,#e5eaf1);border-radius:10px;padding:19px;min-width:0;box-shadow:0 2px 8px rgba(16,24,40,.025)}
+#mokelSchoolSubscriptionPanel .mokel-pay-card h3{margin:0 0 13px;color:var(--primary,#173b70);font-size:16px;letter-spacing:-.1px;font-weight:700}
+#mokelSchoolSubscriptionPanel #mokelSubSummary{padding:13px 14px;background:color-mix(in srgb,var(--accent,#2878d0) 7%,white);border:1px solid color-mix(in srgb,var(--accent,#2878d0) 20%,white);border-radius:8px;color:var(--primary,#173b70);font-weight:600;line-height:1.7}
 #mokelSchoolSubscriptionPanel #mokelBankDetails{margin-top:18px}
-#mokelSchoolSubscriptionPanel #mokelBankDetails p{margin:8px 0;padding:11px 12px;background:#faf8ff;border:1px solid #f0ebf7;border-radius:8px;color:#51476a;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
-#mokelSchoolSubscriptionPanel .dir-payment-form>p:first-child{font-size:13px;color:#69647a;line-height:1.6}
-#mokelSchoolSubscriptionPanel .dir-payment-form label{display:block;margin:13px 0 6px;color:#51476a;font-size:12px;font-weight:700}
-#mokelSchoolSubscriptionPanel .dir-payment-form input,#mokelSchoolSubscriptionPanel .dir-payment-form textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #ded6eb;border-radius:9px;background:#fff;font:14px var(--workspace-font-family,Arial,sans-serif);color:#241642;min-height:43px}
-#mokelSchoolSubscriptionPanel .dir-payment-form input:focus,#mokelSchoolSubscriptionPanel .dir-payment-form textarea:focus{outline:2px solid #e4d8ff;border-color:#8058ca}
-#mokelSchoolSubscriptionPanel .dir-payment-form input[type=file]{padding:10px;background:#faf8ff;font-size:12px}
-#mokelSchoolSubscriptionPanel #mokelSubmitPayment{margin-top:16px;padding:12px 19px;border:0;border-radius:9px;background:#6036b5;color:#fff;font:700 13px var(--workspace-font-family,Arial,sans-serif);box-shadow:0 4px 10px rgba(96,54,181,.16);cursor:pointer}
-#mokelSchoolSubscriptionPanel #mokelSubmitPayment:hover{background:#4c2898}
-#mokelSchoolSubscriptionPanel #mokelPaymentMessage{font-size:13px;color:#17603b;line-height:1.5}
-#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 20px 20px}
+#mokelSchoolSubscriptionPanel #mokelBankDetails p{margin:8px 0;padding:11px 12px;background:#f8fafc;border:1px solid var(--border,#e5eaf1);border-radius:8px;color:var(--text,#344054);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#mokelSchoolSubscriptionPanel .dir-payment-form>p:first-child{font-size:13px;color:var(--muted,#667085);line-height:1.65}
+#mokelSchoolSubscriptionPanel .dir-payment-form label{display:block;margin:13px 0 6px;color:var(--text,#344054);font-size:12px;font-weight:700}
+#mokelSchoolSubscriptionPanel .dir-payment-form input,#mokelSchoolSubscriptionPanel .dir-payment-form textarea{display:block;width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;font-size:14px;color:var(--text,#1d2939);min-height:42px}
+#mokelSchoolSubscriptionPanel .dir-payment-form input:focus,#mokelSchoolSubscriptionPanel .dir-payment-form textarea:focus{outline:2px solid color-mix(in srgb,var(--accent,#2878d0) 22%,transparent);border-color:var(--accent,#2878d0)}
+#mokelSchoolSubscriptionPanel .dir-payment-form input[type=file]{padding:9px;background:#f8fafc;font-size:12px}
+#mokelSchoolSubscriptionPanel #mokelSubmitPayment{margin-top:16px;padding:12px 18px;border:0;border-radius:8px;background:var(--primary,#173b70);color:#fff;font-size:13px;font-weight:700;box-shadow:0 3px 8px rgba(16,24,40,.12);cursor:pointer}
+#mokelSchoolSubscriptionPanel #mokelSubmitPayment:hover{background:var(--accent,#2878d0)}
+#mokelSchoolSubscriptionPanel #mokelSubmitPayment:disabled{opacity:.65;cursor:wait}
+#mokelSchoolSubscriptionPanel #mokelPaymentMessage{font-size:13px;color:#17603b;line-height:1.55}
+#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 18px 18px}
 #mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory>.mokel-pay-card{margin:0!important}
-#mokelSchoolSubscriptionPanel .mokel-payment-history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;margin-top:9px;background:#fff;border:1px solid #ebe5f3;border-radius:10px;font-size:13px;line-height:1.5}
-#mokelSchoolSubscriptionPanel .mokel-payment-history-item strong{color:#39216f}
-#mokelSchoolSubscriptionPanel button{font-family:var(--workspace-font-family,Arial,sans-serif)!important}
-@media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}#mokelSchoolSubscriptionPanel{width:calc(100% - 24px)!important;margin:14px auto!important;border-radius:14px!important}#mokelSchoolSubscriptionPanel .mokel-pay-body{grid-template-columns:1fr;padding:12px;gap:12px}#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:20px 18px}#mokelSchoolSubscriptionPanel .mokel-pay-card{padding:16px}#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 12px 12px}#mokelSchoolSubscriptionPanel .mokel-payment-history-item{align-items:flex-start;flex-direction:column}}
+#mokelSchoolSubscriptionPanel .mokel-payment-history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 14px;margin-top:9px;background:#fff;border:1px solid var(--border,#e5eaf1);border-radius:9px;font-size:13px;line-height:1.55}
+#mokelSchoolSubscriptionPanel .mokel-payment-history-item strong{display:block;margin-bottom:3px;color:var(--primary,#173b70);font-size:15px}
+#mokelSchoolSubscriptionPanel .mokel-payment-status{display:inline-flex;align-items:center;max-width:100%;padding:5px 9px;border-radius:20px;background:#f2f4f7;color:#344054;font-size:11px;font-weight:750;overflow-wrap:anywhere}
+#mokelSchoolSubscriptionPanel .mokel-payment-status.pending{background:#fff7e6;color:#9a6700}
+#mokelSchoolSubscriptionPanel .mokel-payment-status.approved{background:#eaf7ef;color:#167044}
+#mokelSchoolSubscriptionPanel .mokel-payment-status.rejected{background:#fff0f0;color:#b42318}
+@media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}#mokelSchoolSubscriptionPanel{width:calc(100% - 24px)!important;margin:14px auto!important;border-radius:10px!important}#mokelSchoolSubscriptionPanel .mokel-pay-body{grid-template-columns:1fr;padding:12px;gap:12px}#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:19px 16px}#mokelSchoolSubscriptionPanel .mokel-pay-card{padding:15px}#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 12px 12px}#mokelSchoolSubscriptionPanel .mokel-payment-history-item{align-items:flex-start;flex-direction:column}#mokelSchoolSubscriptionPanel #mokelSubmitPayment{width:100%}}
 </style>
 
 </head>
@@ -4726,7 +4731,7 @@ async function loadSchoolSubscription(){
   const wrap=document.createElement('div');wrap.className='mokel-pay-card';wrap.style.margin='0 18px 18px';history.appendChild(wrap);
   const h=document.createElement('h3');h.textContent='Payment submissions';wrap.appendChild(h);
   if(!payments.length){const empty=document.createElement('p');empty.textContent='No payment submissions yet. Your submitted receipts will appear here.';empty.style.color='#64748b';wrap.appendChild(empty);return;}
-  payments.forEach(p=>{const d=document.createElement('div');d.className='mokel-payment-history-item';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent='₦'+Number(p.amount).toLocaleString();left.appendChild(strong);const meta=document.createElement('div');meta.textContent=new Date(p.created_at).toLocaleString()+' • '+(p.reference||'No reference');left.appendChild(meta);const status=document.createElement('span');status.textContent=String(p.status||'pending').toUpperCase()+(p.director_note?' — '+p.director_note:'');d.append(left,status);wrap.appendChild(d);});
+  payments.forEach(p=>{const d=document.createElement('div');d.className='mokel-payment-history-item';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent='₦'+Number(p.amount||0).toLocaleString();left.appendChild(strong);const meta=document.createElement('div');meta.textContent=new Date(p.created_at).toLocaleString()+' • '+(p.reference||'No reference');left.appendChild(meta);const status=document.createElement('span');const state=String(p.status||'pending').toLowerCase();status.className='mokel-payment-status '+(/^(approved|rejected|pending)$/.test(state)?state:'');status.textContent=state.toUpperCase()+(p.director_note?' — '+p.director_note:'');d.append(left,status);wrap.appendChild(d);});
 }
 async function submitSchoolPayment(){
   const panel=document.getElementById('mokelSchoolSubscriptionPanel');

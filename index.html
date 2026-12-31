@@ -280,6 +280,12 @@ td{background:white}
 @media(max-width:600px){#dirScreen>header{align-items:flex-start;flex-direction:column;}#dirScreen>header span:last-child{display:flex;flex-wrap:wrap;}}
 
 .public-legal-links{display:flex;justify-content:center;align-items:center;gap:8px;padding:0 16px 14px;background:#fff;color:#8b78aa;font-size:12px}.public-legal-links a{color:#8064a9;text-decoration:underline}.public-footer{align-items:flex-start!important;display:grid!important;grid-template-columns:1.2fr 1.4fr 1fr!important;gap:28px!important}.public-footer .footer-brand,.public-footer .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:8px;line-height:1.6}.public-footer .footer-brand>strong:first-child{font-size:16px;letter-spacing:.2px;font-weight:800}.public-footer .footer-brand>span{color:#c9bfdc}.public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}.public-footer .footer-copy{align-self:end;color:#c9bfdc;line-height:1.7}.public-footer .footer-product-credit{margin-top:2px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1px}.public-modal-backdrop.active{z-index:2000}.public-modal{max-height:88vh}.public-modal .public-form-field textarea{min-height:110px}@media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}.public-legal-links{padding-bottom:14px}}
+
+/* Footer correction: restore Director access and emphasise the requested footer details. */
+.public-legal-links .footer-director-link{display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;border:1px solid #8064a9;border-radius:7px;text-decoration:none;font-weight:700;color:#60418e}
+.public-footer .footer-contact>a,.public-footer .footer-contact>span{font-weight:700}
+.public-footer .footer-product-credit{display:block;margin:0 0 7px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1px}
+.public-footer .footer-copy{font-weight:600}
 </style>
 
 <style id="mokel-polish-update">
@@ -324,6 +330,12 @@ td{background:white}
 @media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}#mokelSchoolSubscriptionPanel{width:calc(100% - 24px)!important;margin:14px auto!important;border-radius:10px!important}#mokelSchoolSubscriptionPanel .mokel-pay-body{grid-template-columns:1fr;padding:12px;gap:12px}#mokelSchoolSubscriptionPanel .mokel-pay-head{padding:19px 16px}#mokelSchoolSubscriptionPanel .mokel-pay-card{padding:15px}#mokelSchoolSubscriptionPanel #mokelSchoolPaymentHistory{padding:0 12px 12px}#mokelSchoolSubscriptionPanel .mokel-payment-history-item{align-items:flex-start;flex-direction:column}#mokelSchoolSubscriptionPanel #mokelSubmitPayment{width:100%}}
 </style>
 
+<style id="mokel-footer-director-restore">
+.public-footer .footer-contact>a,.public-footer .footer-contact>span{font-weight:800!important}
+.public-footer .footer-product-credit{font-weight:800!important;color:#fff!important;display:block;margin:0 0 7px!important}
+.public-footer .footer-copy{font-weight:600!important}
+.public-legal-links .footer-director-link{font-weight:800!important}
+</style>
 </head>
 <body>
 
@@ -411,9 +423,9 @@ td{background:white}
   </section>
   <div class="public-legal-links" aria-label="Website information"><a href="#privacy" onclick="openPublicPrivacy(event)">Privacy notice</a><span>·</span><a href="#feedback" onclick="openPublicFeedback(event)">Send feedback</a></div>
   <footer class="public-footer" id="mokelPublicFooter">
-  <div class="footer-brand"><strong class="footer-product-name">Mokel Assessment Hub</strong><span>Assessment management made clearer.</span><strong class="footer-product-credit">Product of Mokel Technologies</strong></div>
+  <div class="footer-brand"><strong class="footer-product-name">Mokel Assessment Hub</strong><span>Assessment management made clearer.</span><a class="footer-director-link" href="#director" onclick="event.preventDefault();history.replaceState(null,'',location.pathname+location.search);openDirector();">Director</a></div>
   <div class="footer-contact"><strong>Contact &amp; Support</strong><a id="mokelFooterEmail" href="mailto:hello@mokel.com">hello@mokel.com</a><a id="mokelFooterWhatsApp" href="#" target="_blank" rel="noopener" hidden>WhatsApp support</a><span id="mokelFooterPhone" hidden></span></div>
-  <div class="footer-copy">© <span id="publicYear"></span> Mokel Assessment Hub. All rights reserved.</div>
+  <div class="footer-copy"><strong class="footer-product-credit">Product of Mokel Technologies</strong><div>© <span id="publicYear"></span> Mokel Assessment Hub. All rights reserved.</div></div>
 </footer>
 <div class="public-modal-backdrop" id="mokelPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="mokelPrivacyTitle"><div class="public-modal"><div class="public-modal-head"><h2 id="mokelPrivacyTitle">Privacy notice</h2><button type="button" class="public-modal-close" onclick="closePublicModal('mokelPrivacyModal')" aria-label="Close">×</button></div><p><strong>Mokel Assessment Hub</strong> respects the privacy of schools, staff and visitors. Information submitted through school applications, support and feedback forms is used to review requests, provide assistance, administer the platform and maintain service security.</p><p>School records and assessment information are processed to provide the services requested by each school. Access is restricted according to account permissions. We do not publish private school records or sell personal information.</p><p>Information may be stored and processed using service providers that support the platform, including hosting, database and email infrastructure. We apply reasonable safeguards, but no internet service can guarantee absolute security.</p><p>You may contact Mokel through the support details on this website to ask a privacy question or request assistance concerning information you have submitted.</p><p class="public-modal-note">This notice describes the current platform practices in general terms. It is not a substitute for a formal legal review or a statement of statutory compliance.</p></div></div>
 <div class="public-modal-backdrop" id="mokelFeedbackModal" role="dialog" aria-modal="true" aria-labelledby="mokelFeedbackTitle"><div class="public-modal"><div class="public-modal-head"><h2 id="mokelFeedbackTitle">Send feedback</h2><button type="button" class="public-modal-close" onclick="closePublicModal('mokelFeedbackModal')" aria-label="Close">×</button></div><p>Share a suggestion, report a problem or tell us about your experience with Mokel Assessment Hub.</p><div class="public-form-grid"><div class="public-form-field"><label for="publicFeedbackType">Feedback type</label><select id="publicFeedbackType"><option>Suggestion</option><option>Complaint</option><option>General feedback</option></select></div><div class="public-form-field"><label for="publicFeedbackName">Your name (optional)</label><input id="publicFeedbackName" maxlength="100" placeholder="Your name"></div><div class="public-form-field full"><label for="publicFeedbackEmail">Email (optional)</label><input id="publicFeedbackEmail" type="email" maxlength="150" placeholder="you@example.com"></div><div class="public-form-field full"><label for="publicFeedbackText">Message</label><textarea id="publicFeedbackText" maxlength="3000" rows="5" placeholder="Write your feedback…"></textarea></div></div><div class="public-result" id="publicFeedbackStatus" role="status" aria-live="polite"></div><button type="button" class="public-btn" style="margin-top:14px;background:#6036b5;color:#fff" onclick="submitPublicFeedback()">Send feedback</button></div></div>
@@ -5212,3 +5224,10 @@ window.openSchoolRoleLogin=async function(role){
 </style>
 </body>
 </html>
+
+<style id="mokel-footer-final-column-placement">
+.public-footer .footer-brand .footer-director-link{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;width:max-content;padding:5px 11px;border:1px solid #8064a9;border-radius:7px;text-decoration:none;font-weight:800;color:#fff;margin-top:4px}
+.public-footer .footer-brand .footer-director-link:hover{background:rgba(255,255,255,.1)}
+.public-footer .footer-copy{align-self:start!important;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.public-footer .footer-copy .footer-product-credit{display:block;margin:0!important;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1px}
+</style>

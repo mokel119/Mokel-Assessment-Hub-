@@ -278,6 +278,8 @@ td{background:white}
 .dir-settings-grid input,.dir-settings-grid textarea,.dir-payment-form input,.dir-payment-form textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;}
 .dir-school-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 @media(max-width:600px){#dirScreen>header{align-items:flex-start;flex-direction:column;}#dirScreen>header span:last-child{display:flex;flex-wrap:wrap;}}
+
+.public-legal-links{display:flex;justify-content:center;align-items:center;gap:8px;padding:0 16px 14px;background:#fff;color:#8b78aa;font-size:12px}.public-legal-links a{color:#8064a9;text-decoration:underline}.public-footer{align-items:flex-start!important;display:grid!important;grid-template-columns:1.2fr 1.4fr 1fr!important;gap:28px!important}.public-footer .footer-brand,.public-footer .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:8px;line-height:1.6}.public-footer .footer-brand>strong:first-child{font-size:16px;letter-spacing:.2px;font-weight:800}.public-footer .footer-brand>span{color:#c9bfdc}.public-footer .footer-contact>a,.public-footer .footer-contact>span{color:#e7ddf7;text-decoration:none;overflow-wrap:anywhere}.public-footer .footer-contact>a:hover{text-decoration:underline}.public-footer .footer-copy{align-self:end;color:#c9bfdc;line-height:1.7}.public-footer .footer-product-credit{margin-top:2px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1px}.public-modal-backdrop.active{z-index:2000}.public-modal{max-height:88vh}.public-modal .public-form-field textarea{min-height:110px}@media(max-width:700px){.public-footer{grid-template-columns:1fr!important;gap:18px!important}.public-footer .footer-copy{align-self:auto}.public-legal-links{padding-bottom:14px}}
 </style>
 
 <style id="mokel-polish-update">
@@ -407,11 +409,14 @@ td{background:white}
     <div><h2>Bring your school's assessments into one workspace.</h2><p>Start by submitting an application for your school.</p></div>
     <button class="public-btn" style="background:#fff;color:#4c2898" type="button" onclick="openSchoolApplication()">Apply for school access</button>
   </section>
+  <div class="public-legal-links" aria-label="Website information"><a href="#privacy" onclick="openPublicPrivacy(event)">Privacy notice</a><span>·</span><a href="#feedback" onclick="openPublicFeedback(event)">Send feedback</a></div>
   <footer class="public-footer" id="mokelPublicFooter">
-  <div class="footer-brand"><strong class="footer-product-name">Mokel Assessment Hub</strong><span>Assessment management made clearer.</span><button type="button" class="public-btn public-btn-outline" onclick="openDirector()">Director</button></div>
+  <div class="footer-brand"><strong class="footer-product-name">Mokel Assessment Hub</strong><span>Assessment management made clearer.</span><strong class="footer-product-credit">Product of Mokel Technologies</strong></div>
   <div class="footer-contact"><strong>Contact &amp; Support</strong><a id="mokelFooterEmail" href="mailto:hello@mokel.com">hello@mokel.com</a><a id="mokelFooterWhatsApp" href="#" target="_blank" rel="noopener" hidden>WhatsApp support</a><span id="mokelFooterPhone" hidden></span></div>
-  <div class="footer-copy"><div>© <span id="publicYear"></span> Mokel Assessment Hub. All rights reserved.</div><div class="footer-product-credit">Product of Mokel Technologies</div></div>
+  <div class="footer-copy">© <span id="publicYear"></span> Mokel Assessment Hub. All rights reserved.</div>
 </footer>
+<div class="public-modal-backdrop" id="mokelPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="mokelPrivacyTitle"><div class="public-modal"><div class="public-modal-head"><h2 id="mokelPrivacyTitle">Privacy notice</h2><button type="button" class="public-modal-close" onclick="closePublicModal('mokelPrivacyModal')" aria-label="Close">×</button></div><p><strong>Mokel Assessment Hub</strong> respects the privacy of schools, staff and visitors. Information submitted through school applications, support and feedback forms is used to review requests, provide assistance, administer the platform and maintain service security.</p><p>School records and assessment information are processed to provide the services requested by each school. Access is restricted according to account permissions. We do not publish private school records or sell personal information.</p><p>Information may be stored and processed using service providers that support the platform, including hosting, database and email infrastructure. We apply reasonable safeguards, but no internet service can guarantee absolute security.</p><p>You may contact Mokel through the support details on this website to ask a privacy question or request assistance concerning information you have submitted.</p><p class="public-modal-note">This notice describes the current platform practices in general terms. It is not a substitute for a formal legal review or a statement of statutory compliance.</p></div></div>
+<div class="public-modal-backdrop" id="mokelFeedbackModal" role="dialog" aria-modal="true" aria-labelledby="mokelFeedbackTitle"><div class="public-modal"><div class="public-modal-head"><h2 id="mokelFeedbackTitle">Send feedback</h2><button type="button" class="public-modal-close" onclick="closePublicModal('mokelFeedbackModal')" aria-label="Close">×</button></div><p>Share a suggestion, report a problem or tell us about your experience with Mokel Assessment Hub.</p><div class="public-form-grid"><div class="public-form-field"><label for="publicFeedbackType">Feedback type</label><select id="publicFeedbackType"><option>Suggestion</option><option>Complaint</option><option>General feedback</option></select></div><div class="public-form-field"><label for="publicFeedbackName">Your name (optional)</label><input id="publicFeedbackName" maxlength="100" placeholder="Your name"></div><div class="public-form-field full"><label for="publicFeedbackEmail">Email (optional)</label><input id="publicFeedbackEmail" type="email" maxlength="150" placeholder="you@example.com"></div><div class="public-form-field full"><label for="publicFeedbackText">Message</label><textarea id="publicFeedbackText" maxlength="3000" rows="5" placeholder="Write your feedback…"></textarea></div></div><div class="public-result" id="publicFeedbackStatus" role="status" aria-live="polite"></div><button type="button" class="public-btn" style="margin-top:14px;background:#6036b5;color:#fff" onclick="submitPublicFeedback()">Send feedback</button></div></div>
 </section>
 
 <div class="public-modal-backdrop" id="schoolApplicationModal" role="dialog" aria-modal="true" aria-labelledby="schoolApplicationTitle">
@@ -4533,6 +4538,10 @@ function dirRoute(){if(location.hash==='#director')openDirector();}
 window.addEventListener('hashchange',dirRoute);dirRoute();
 </script>
 <script>
+function openPublicPrivacy(event){event?.preventDefault();$('mokelPrivacyModal').classList.add('active');document.body.style.overflow='hidden';}
+function openPublicFeedback(event){event?.preventDefault();$('mokelFeedbackModal').classList.add('active');document.body.style.overflow='hidden';}
+function closePublicModal(id){$(id).classList.remove('active');if(!document.querySelector('.public-modal-backdrop.active'))document.body.style.overflow='';}
+async function submitPublicFeedback(){const type=$('publicFeedbackType').value,body=$('publicFeedbackText').value.trim(),name=$('publicFeedbackName').value.trim(),email=$('publicFeedbackEmail').value.trim(),status=$('publicFeedbackStatus');status.style.display='block';if(!body){status.textContent='Please enter your feedback before sending.';return;}if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Enter a valid email address or leave it blank.';return;}status.textContent='Sending feedback…';try{await mokelCall('submit_feedback',{p_type:type,p_school:'Public website visitor'+(name?' — '+name:'')+(email?' — '+email:''),p_phone:'',p_body:body});status.textContent='Thank you. Your feedback has been sent to Mokel.';$('publicFeedbackText').value='';setTimeout(()=>closePublicModal('mokelFeedbackModal'),1400);}catch(e){status.textContent='Feedback could not be sent: '+e.message;}}
 const FEED_KEY='mokel_demo_feedback',COST_KEY='mokel_director_costs';
 function readFeed(){return dirMessages;}
 async function sendFeedback(){
@@ -4618,36 +4627,31 @@ function dirTab(tab){
   }
   if(tab==='email'){
     const c=card();el('h2','Director Email Centre',c);
-    el('p','Send an announcement to every approved school or select specific schools. Each recipient is sent an individual message, and delivery results are saved in the campaign history.',c);
+    el('p','Compose announcements for approved active schools. Save drafts, schedule delivery, or send immediately. Each school receives an individual email and delivery results are recorded.',c);
     const allWrap=el('label','',c);allWrap.style.display='flex';allWrap.style.alignItems='center';allWrap.style.gap='9px';
-    const all=el('input','',allWrap);all.type='checkbox';all.id='dirEmailAll';all.checked=true;el('span','Send to all approved schools',allWrap);
+    const all=el('input','',allWrap);all.type='checkbox';all.id='dirEmailAll';all.checked=true;el('span','Send to all approved active schools',allWrap);
     const schoolLabel=el('label','Select individual schools',c);schoolLabel.htmlFor='dirEmailSchools';
     const select=el('select','',c);select.id='dirEmailSchools';select.multiple=true;select.size=6;select.style.width='100%';select.style.minHeight='130px';
     schools.forEach(r=>{const opt=new Option((r.school_name||'School')+' — '+(r.school_code||'')+' — '+(r.email||'No email'),r.school_code);select.add(opt);});
     select.disabled=true;all.onchange=()=>{select.disabled=all.checked;};
-    const subjectLabel=el('label','Subject',c);const subject=el('input','',c);subject.maxLength=180;subject.placeholder='e.g. Important Mokel Assessment Hub update';subject.style.width='100%';
-    const messageLabel=el('label','Message',c);const message=el('textarea','',c);message.maxLength=12000;message.rows=7;message.placeholder='Write your announcement here…';message.style.width='100%';
-    const status=el('p','',c);status.setAttribute('role','status');
-    button('Send announcement',c,async()=>{
-      if(!subject.value.trim()||!message.value.trim()){status.textContent='Enter both a subject and a message.';return;}
-      const selected=[...select.selectedOptions].map(o=>o.value);
-      if(!all.checked&&!selected.length){status.textContent='Select at least one school or choose all approved schools.';return;}
-      if(!confirm(all.checked?'Send this email to all approved schools?':'Send this email to '+selected.length+' selected school(s)?'))return;
-      status.textContent='Sending messages…';
-      try{
-        const result=await sb('/functions/v1/mokel-email','POST',{subject:subject.value.trim(),message:message.value.trim(),all_schools:all.checked,school_codes:selected});
-        status.textContent='Campaign complete: '+result.sent_count+' sent, '+result.failed_count+' failed.';
-        subject.value='';message.value='';await refresh();dirTab('email');
-      }catch(e){status.textContent='Email could not be sent: '+e.message;}
-    });
-    const history=card();el('h2','Email campaign history',history);
+    const subjectLabel=el('label','Subject',c);const subject=el('input','',c);subject.id='dirEmailSubject';subject.maxLength=180;subject.placeholder='e.g. Important Mokel Assessment Hub update';subject.style.width='100%';
+    const messageLabel=el('label','Message',c);const message=el('textarea','',c);message.id='dirEmailMessage';message.maxLength=12000;message.rows=8;message.placeholder='Write your announcement here…';message.style.width='100%';
+    const scheduleWrap=el('div','',c);scheduleWrap.className='dir-settings-grid';const dateBox=el('div','',scheduleWrap);el('label','Schedule date and time',dateBox);const scheduleAt=el('input','',dateBox);scheduleAt.id='dirEmailScheduleAt';scheduleAt.type='datetime-local';
+    const status=el('p','',c);status.id='dirEmailStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+    let editingJobId=null;
+    const audience=()=>({all_schools:all.checked,school_codes:[...select.selectedOptions].map(o=>o.value)});
+    const valid=()=>{if(!subject.value.trim()||!message.value.trim()){status.textContent='Enter both a subject and a message.';return false;}const a=audience();if(!a.all_schools&&!a.school_codes.length){status.textContent='Select at least one school or choose all approved active schools.';return false;}return true;};
+    const callMail=async(payload)=>await sb('/functions/v1/mokel-email','POST',payload);
+    const resetComposer=()=>{editingJobId=null;subject.value='';message.value='';scheduleAt.value='';all.checked=true;select.disabled=true;[...select.options].forEach(o=>o.selected=false);};
+    button('Save draft',c,async()=>{if(!valid())return;status.textContent='Saving draft…';try{const r=await callMail({action:'save_draft',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),...audience()});editingJobId=r.job.id;status.textContent='Draft saved.';await renderEmailJobs();}catch(e){status.textContent='Draft could not be saved: '+e.message;}},'alt');
+    button('Schedule email',c,async()=>{if(!valid())return;if(!scheduleAt.value){status.textContent='Choose a date and time for delivery.';return;}const when=new Date(scheduleAt.value);if(Number.isNaN(when.getTime())||when.getTime()<Date.now()+60000){status.textContent='Choose a delivery time at least one minute in the future.';return;}if(!confirm('Schedule this email for '+when.toLocaleString()+'?'))return;status.textContent='Scheduling email…';try{const r=await callMail({action:'schedule',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),scheduled_at:when.toISOString(),...audience()});editingJobId=r.job.id;status.textContent='Email scheduled successfully.';resetComposer();await renderEmailJobs();}catch(e){status.textContent='Email could not be scheduled: '+e.message;}},'alt');
+    button('Send now',c,async()=>{if(!valid())return;if(!confirm(all.checked?'Send this email to all approved active schools now?':'Send this email to '+audience().school_codes.length+' selected school(s) now?'))return;status.textContent='Sending emails…';try{const r=await callMail({action:'send_now',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),...audience()});status.textContent='Sending completed: '+r.sent_count+' sent, '+r.failed_count+' failed.';resetComposer();await refresh();dirTab('email');}catch(e){status.textContent='Email could not be sent: '+e.message;}},'');
+    const jobsCard=card();el('h2','Saved drafts and scheduled emails',jobsCard);const jobsBox=el('div','',jobsCard);jobsBox.id='dirEmailJobs';
+    async function renderEmailJobs(){jobsBox.textContent='Loading saved emails…';try{const r=await callMail({action:'list_jobs'});jobsBox.textContent='';if(!r.jobs?.length){el('p','No saved drafts or scheduled emails.',jobsBox);return;}r.jobs.forEach(job=>{const item=el('div','',jobsBox,'dir-email-history-item');el('h3',job.subject||'Untitled email',item);el('p',(job.status||'').toUpperCase()+' • '+(job.scheduled_at?new Date(job.scheduled_at).toLocaleString():'Not scheduled')+' • Updated '+new Date(job.updated_at).toLocaleString(),item);el('p',job.all_schools?'All approved active schools':(job.school_codes||[]).join(', '),item);button('Edit',item,()=>{editingJobId=job.id;subject.value=job.subject;message.value=job.message;all.checked=!!job.all_schools;select.disabled=all.checked;[...select.options].forEach(o=>o.selected=(job.school_codes||[]).includes(o.value));scheduleAt.value=job.scheduled_at?new Date(new Date(job.scheduled_at).getTime()-new Date(job.scheduled_at).getTimezoneOffset()*60000).toISOString().slice(0,16):'';status.textContent='Editing saved '+job.status+'.';window.scrollTo({top:c.offsetTop,behavior:'smooth'});},'alt');if(job.status==='scheduled'||job.status==='draft')button(job.status==='scheduled'?'Cancel schedule':'Delete draft',item,async()=>{if(!confirm(job.status==='scheduled'?'Cancel this scheduled email?':'Delete this draft?'))return;try{await callMail({action:'delete_job',id:job.id});if(editingJobId===job.id)resetComposer();await renderEmailJobs();}catch(e){alert(e.message);}},'alt');});}catch(e){jobsBox.textContent='Saved emails could not be loaded: '+e.message;}}
+    renderEmailJobs();
+    const history=card();el('h2','Sent email history',history);
     if(!Array.isArray(dirEmailHistory)||!dirEmailHistory.length)el('p','No email campaigns have been recorded yet.',history);
-    (Array.isArray(dirEmailHistory)?dirEmailHistory:[]).forEach(row=>{
-      const item=el('div','',history,'dir-email-history-item');el('h3',row.subject||'Untitled campaign',item);
-      el('p',(row.audience==='all_approved_schools'?'All approved schools':'Selected schools')+' • '+new Date(row.created_at).toLocaleString(),item);
-      el('p',String(row.sent_count||0)+' sent • '+String(row.failed_count||0)+' failed • '+String(row.recipient_count||0)+' recipients',item);
-      if(Array.isArray(row.recipients)){const details=el('details','',item);el('summary','View recipient details',details);row.recipients.forEach(rec=>el('p',(rec.school_name||rec.school_code||'School')+' — '+(rec.email||'')+' — '+(rec.status||'unknown')+(rec.error?' — '+rec.error:''),details));}
-    });
+    (Array.isArray(dirEmailHistory)?dirEmailHistory:[]).forEach(row=>{const item=el('div','',history,'dir-email-history-item');el('h3',row.subject||'Untitled campaign',item);el('p',(row.audience==='all_approved_schools'?'All approved schools':'Selected schools')+' • '+new Date(row.created_at).toLocaleString(),item);el('p',String(row.sent_count||0)+' sent • '+String(row.failed_count||0)+' failed • '+String(row.recipient_count||0)+' recipients',item);if(Array.isArray(row.recipients)){const details=el('details','',item);el('summary','View recipient details',details);row.recipients.forEach(rec=>el('p',(rec.school_name||rec.school_code||'School')+' — '+(rec.email||'')+' — '+(rec.status||'unknown')+(rec.error?' — '+rec.error:''),details));}});
   }
   if(tab==='settings'){
     const cfg=dirSettings||{};

@@ -4424,7 +4424,7 @@ window.addEventListener('submit',async function(event){
 .dir-email-history-item{border-top:1px solid #e6eaf0;padding:12px 0}.dir-email-history-item p{overflow-wrap:anywhere}
 </style>
 <div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="email" onclick="dirTab('email')">Email Centre</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
-<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Six-digit code from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirResendCode" class="alt" hidden>Send a new code</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
+<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Six-digit OTP from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirResendCode" class="alt" hidden>Send a new code</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
@@ -4453,8 +4453,8 @@ async function dirRenderAuth(){
   try{dirRegistrationAvailable=await authCall('/rest/v1/rpc/director_registration_available','POST',{});}
   catch(e){dirRegistrationAvailable=false;$('dirHint').textContent='Director registration status could not be checked. Apply the director security SQL update first.';}
   if(!dirRegistrationAvailable&&dirAuthMode==='signup')dirAuthMode='login';
-  $('dirAuthTitle').textContent=dirAuthMode==='code'?'Confirm your email':dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
-  $('dirSubmit').textContent=dirAuthMode==='code'?'Confirm code':dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
+  $('dirAuthTitle').textContent=dirAuthMode==='code'?'Verify your email with OTP':dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
+  $('dirSubmit').textContent=dirAuthMode==='code'?'Verify OTP':dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
   $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';
   $('dirForgot').hidden=dirAuthMode!=='login';$('dirGoogle').hidden=dirAuthMode!=='login';
   $('dirEmail').closest('label')?.toggleAttribute('hidden',dirAuthMode==='reset');$('dirEmail').hidden=dirAuthMode==='reset';
@@ -4467,29 +4467,28 @@ async function dirAuthSubmit(){
   try{
     if(dirAuthMode==='reset'){if(password.length<8)throw new Error('Use at least 8 characters.');await authCall('/auth/v1/user','PUT',{password},dirResetToken);dirResetToken='';dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director password updated. Please sign in with the new password.';}
     else if(dirAuthMode==='code'){
-      const otp=$('dirCode').value.trim();if(!/^\d{6}$/.test(otp))throw new Error('Enter the complete six-digit code from your email.');
+      const otp=$('dirCode').value.trim();if(!/^\d{6}$/.test(otp))throw new Error('Enter the complete six-digit OTP from your email.');
       const d=await authCall('/auth/v1/verify','POST',{type:'email',email,token:otp});
       sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();dirAuthMode='login';
     }
     else if(dirAuthMode==='signup'){
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
-      localStorage.setItem('mokel_director_signup','1');
       // Reserve the single Director slot for this email; mailbox ownership is
       // confirmed by the Supabase email OTP before director_claim() can succeed.
       await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email});
       const d=await authCall('/auth/v1/signup','POST',{email,password});
       if(d.access_token){
         try{await authCall('/auth/v1/logout','POST',{},d.access_token);}catch(_e){}
-        throw new Error('Email OTP confirmation is not enabled in Supabase. Enable Confirm email, then try Director registration again.');
+        throw new Error('Email OTP verification is not enabled in Supabase. Enable email OTP verification, then try Director registration again.');
       }
-      dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='A six-digit verification code has been sent to '+email+'. Enter it to complete Director registration.';
+      dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='A six-digit OTP has been sent to '+email+'. Enter it to verify your email and complete Director registration.';
     }else{
       sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email,password});
       await dirAfterLogin();
     }
   }catch(e){
     sbSession=null;
-    if(dirAuthMode==='login'&&/not confirmed/i.test(e.message)){try{await authCall('/auth/v1/resend','POST',{type:'signup',email});dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='Enter the code sent to '+email+'.';}catch(x){$('dirHint').textContent=x.message;}}
+    if(dirAuthMode==='login'&&/not confirmed/i.test(e.message)){try{await authCall('/auth/v1/resend','POST',{type:'signup',email});dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='Enter the OTP sent to '+email+'.';}catch(x){$('dirHint').textContent=x.message;}}
     else $('dirHint').textContent=e.message||'Director sign-in failed.';
   }
   finally{$('dirSubmit').disabled=false;}
@@ -4498,7 +4497,7 @@ $('dirResendCode').onclick=async()=>{
   const email=$('dirEmail').value.trim().toLowerCase();
   if(!email){$('dirHint').textContent='Enter the Director email address first.';return;}
   const button=$('dirResendCode');button.disabled=true;$('dirHint').textContent='Sending a new code…';
-  try{await authCall('/auth/v1/resend','POST',{type:'signup',email});$('dirHint').textContent='A new verification code has been sent to '+email+'.';}
+  try{await authCall('/auth/v1/resend','POST',{type:'signup',email});$('dirHint').textContent='A new OTP has been sent to '+email+'.';}
   catch(e){$('dirHint').textContent=e.message||'The code could not be resent. Please try again later.';}
   finally{button.disabled=false;}
 };
@@ -4756,14 +4755,14 @@ function dirTab(tab){
           const d=await authCall('/auth/v1/verify','POST',{type:'email_change',email:next,token:emailCode.value.trim()});
           if(!d.access_token)throw new Error('Supabase also wants a code from your old email. Turn off Secure email change, then try again.');
           await authCall('/rest/v1/rpc/director_sync_email','POST',{},d.access_token);
-          dirLogout();await openDirector();$('dirHint').textContent='Email changed. Sign in with your new email.';
+          dirLogout();await openDirector();$('dirHint').textContent='Email address verified and updated. Sign in with your new email.';
         }else{
           if(!emailOld.value){status.textContent='Enter your current password first.';return;}
           status.textContent='Sending the code…';
           const me=await directorAuthRequest('/auth/v1/user','GET');
           await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});
           await directorAuthRequest('/auth/v1/user','PUT',{email:next});
-          newAddress=next;emailOld.value='';emailCode.hidden=false;emailBtn.textContent='Confirm code';status.textContent='Enter the code sent to your new email.';
+          newAddress=next;emailOld.value='';emailCode.hidden=false;emailBtn.textContent='Verify OTP';status.textContent='Enter the OTP sent to your new email.';
         }
       }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect.':e.message;}
     });
@@ -4945,13 +4944,13 @@ async function changeStaffEmail(){
       try{await authCall('/rest/v1/rpc/staff_logout','POST',{p_code:getCode()},d.access_token);}catch(e){}
       clearInterval(staffHeartbeatTimer);staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');
       staffNewAddress='';$('staffNewEmail').value='';$('staffEmailCurrentPassword').value='';$('staffEmailCode').value='';$('staffEmailCodeBox').hidden=true;button.textContent='Send code';status.textContent='';
-      showSchoolRoleSelection();closePublicModal('schoolRoleModal');openStaffAuth('login');staffSay('Email changed. Sign in with your new email.');
+      showSchoolRoleSelection();closePublicModal('schoolRoleModal');openStaffAuth('login');staffSay('Email address verified and updated. Sign in with your new email.');
     }else{
       if(!old){status.textContent='Enter your current password first.';return;}
       status.textContent='Sending the code…';
       if(await verifyStaffCurrentPassword(old)===email){status.textContent='This is already your email address.';return;}
       await staffAuthorizedCall('/auth/v1/user','PUT',{email});
-      staffNewAddress=email;$('staffEmailCodeBox').hidden=false;button.textContent='Confirm code';status.textContent='Enter the code sent to your new email.';
+      staffNewAddress=email;$('staffEmailCodeBox').hidden=false;button.textContent='Verify OTP';status.textContent='Enter the OTP sent to your new email.';
     }
   }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect.':e.message;}
   finally{button.disabled=false;}
@@ -4959,9 +4958,9 @@ async function changeStaffEmail(){
 function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
 function staffShow(mode){
   staffMode=mode;staffSay('');$('staffPass').value='';
-  const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel'],code:['Confirm your email','Confirm code','Back to sign in']}[mode];
+  const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel'],code:['Verify your email with OTP','Verify OTP','Back to sign in']}[mode];
   $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
-  $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':mode==='code'?'Enter the code sent to '+pendingEmail+'.':'';
+  $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':mode==='code'?'Enter the OTP sent to '+pendingEmail+'.':'';
   $('staffCodeBox').hidden=$('staffResend').hidden=mode!=='code';$('staffCode').value='';
   $('staffEmailBox').hidden=mode==='reset'||mode==='code';$('staffPassBox').hidden=mode==='forgot'||mode==='code';
   $('staffGoogle').hidden=mode!=='login';$('staffForgot').hidden=mode!=='login';$('staffSwitch').hidden=mode==='login'&&localStorage.getItem('mokel_staff_activated:'+getCode())==='1';
@@ -4985,7 +4984,7 @@ $('staffGo').onclick=async()=>{
   try{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='code'){
-      const token=$('staffCode').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Enter the complete six-digit code from your email.');
+      const token=$('staffCode').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Enter the complete six-digit OTP from your email.');
       await staffEnter(await authCall('/auth/v1/verify','POST',{type:'email',email:pendingEmail,token}));
     }else if(staffMode==='signup'){
       await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
@@ -5078,42 +5077,6 @@ openSchoolRoleLogin=function(role){
   if(error){
     openStaffAuth('login');
     staffSay(decodeURIComponent(error.replace(/\\+/g,' ')));
-    return;
-  }
-
-  // Director email confirmation: confirm the identity, then return to director sign-in.
-  if(token&&authType==='signup'&&localStorage.getItem('mokel_director_signup')==='1'){
-    localStorage.removeItem('mokel_director_signup');history.replaceState(null,'',siteURL());$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director email confirmed. Sign in with the director email and password.';return;
-  }
-
-  if(token&&authType==='recovery'&&localStorage.getItem('mokel_director_recovery')==='1'){
-    localStorage.removeItem('mokel_director_recovery');history.replaceState(null,'',siteURL());dirResetToken=token;$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='reset';await dirRenderAuth();$('dirHint').textContent='Your director password reset link is verified. Enter a new password.';return;
-  }
-
-  // Email confirmation verifies the address; it must not sign the user into the school workspace.
-  if(token&&authType==='signup'){
-    openStaffAuth('login');
-    staffSay('Your email address has been confirmed successfully. Please sign in with your email and password to continue.');
-    return;
-  }
-
-  // Director email confirmation keeps the single director registry in sync.
-  if(token&&authType==='email_change'&&localStorage.getItem('mokel_director_email_change')==='1'){
-    localStorage.removeItem('mokel_director_email_change');history.replaceState(null,'',siteURL());
-    try{await authCall('/rest/v1/rpc/director_sync_email','POST',{},token);$('dirScreen').hidden=false;$('dirLogin').hidden=false;dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director email updated successfully. Sign in with the new email address.';}
-    catch(e){$('dirScreen').hidden=false;$('dirLogin').hidden=false;$('dirHint').textContent=e.message||'The email was confirmed but the director registry could not be updated.';}
-    return;
-  }
-
-  // A confirmed email change updates the school's application contact email as well.
-  if(token&&authType==='email_change'){
-    sessionStorage.setItem('mokel_staff_auth',JSON.stringify({access_token:token,refresh_token:refreshToken}));
-    openStaffAuth('login');staffSay('Confirming your new login email…');
-    try{
-      await staffAuthorizedCall('/rest/v1/rpc/staff_sync_email','POST',{});
-      staffSay('Your new login email has been confirmed and updated successfully. Please sign in again with the new email address.');
-      sessionStorage.removeItem('mokel_staff_auth');
-    }catch(e){staffSay(e.message||'The email was confirmed, but the school account email could not be synchronised. Please contact Mokel support.');}
     return;
   }
 

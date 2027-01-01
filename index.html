@@ -4424,7 +4424,7 @@ window.addEventListener('submit',async function(event){
 .dir-email-history-item{border-top:1px solid #e6eaf0;padding:12px 0}.dir-email-history-item p{overflow-wrap:anywhere}
 </style>
 <div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="email" onclick="dirTab('email')">Email Centre</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
-<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Code from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code"></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
+<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Six-digit code from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirResendCode" class="alt" hidden>Send a new code</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
@@ -4455,10 +4455,10 @@ async function dirRenderAuth(){
   if(!dirRegistrationAvailable&&dirAuthMode==='signup')dirAuthMode='login';
   $('dirAuthTitle').textContent=dirAuthMode==='code'?'Confirm your email':dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
   $('dirSubmit').textContent=dirAuthMode==='code'?'Confirm code':dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
-  $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';$('dirSetupWrap').hidden=dirAuthMode!=='signup';
+  $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';
   $('dirForgot').hidden=dirAuthMode!=='login';$('dirGoogle').hidden=dirAuthMode!=='login';
   $('dirEmail').closest('label')?.toggleAttribute('hidden',dirAuthMode==='reset');$('dirEmail').hidden=dirAuthMode==='reset';
-  const coding=dirAuthMode==='code';$('dirCodeWrap').hidden=!coding;$('dirCode').value='';$('dirCode').required=coding;
+  const coding=dirAuthMode==='code';$('dirCodeWrap').hidden=!coding;$('dirCode').value='';$('dirCode').required=coding;$('dirResendCode').hidden=!coding;
   $('dirEmail').required=dirAuthMode!=='reset';$('dirPasswordWrap').hidden=coding;$('dirPass').required=!coding;$('dirPass').value='';$('dirPass').placeholder=dirAuthMode==='reset'?'New password (at least 8 characters)':'Password';
 }
 async function dirAuthSubmit(){
@@ -4467,18 +4467,24 @@ async function dirAuthSubmit(){
   try{
     if(dirAuthMode==='reset'){if(password.length<8)throw new Error('Use at least 8 characters.');await authCall('/auth/v1/user','PUT',{password},dirResetToken);dirResetToken='';dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director password updated. Please sign in with the new password.';}
     else if(dirAuthMode==='code'){
-      const d=await authCall('/auth/v1/verify','POST',{type:'email',email,token:$('dirCode').value.trim()});
+      const otp=$('dirCode').value.trim();if(!/^\d{6}$/.test(otp))throw new Error('Enter the complete six-digit code from your email.');
+      const d=await authCall('/auth/v1/verify','POST',{type:'email',email,token:otp});
       sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();dirAuthMode='login';
     }
     else if(dirAuthMode==='signup'){
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
-      await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email,p_setup_key:$('dirSetupKey').value.trim()});localStorage.setItem('mokel_director_signup','1');
+      localStorage.setItem('mokel_director_signup','1');
+      // Reserve the single Director slot for this email; mailbox ownership is
+      // confirmed by the Supabase email OTP before director_claim() can succeed.
+      await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email});
       const d=await authCall('/auth/v1/signup','POST',{email,password});
-      if(d.access_token){sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();}
-      else{dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='Enter the code sent to '+email+'.';}
+      if(d.access_token){
+        try{await authCall('/auth/v1/logout','POST',{},d.access_token);}catch(_e){}
+        throw new Error('Email OTP confirmation is not enabled in Supabase. Enable Confirm email, then try Director registration again.');
+      }
+      dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='A six-digit verification code has been sent to '+email+'. Enter it to complete Director registration.';
     }else{
       sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email,password});
-      await authCall('/rest/v1/rpc/director_claim','POST',{},sbSession.access_token);
       await dirAfterLogin();
     }
   }catch(e){
@@ -4488,6 +4494,14 @@ async function dirAuthSubmit(){
   }
   finally{$('dirSubmit').disabled=false;}
 }
+$('dirResendCode').onclick=async()=>{
+  const email=$('dirEmail').value.trim().toLowerCase();
+  if(!email){$('dirHint').textContent='Enter the Director email address first.';return;}
+  const button=$('dirResendCode');button.disabled=true;$('dirHint').textContent='Sending a new code…';
+  try{await authCall('/auth/v1/resend','POST',{type:'signup',email});$('dirHint').textContent='A new verification code has been sent to '+email+'.';}
+  catch(e){$('dirHint').textContent=e.message||'The code could not be resent. Please try again later.';}
+  finally{button.disabled=false;}
+};
 async function dirAfterLogin(){
   if(await mokelCall('is_director',{})!==true)throw new Error('This email is not registered as the General Mokel director.');
   await ensurePassword(sbSession.access_token);
@@ -4845,7 +4859,7 @@ async function submitSchoolPayment(){
   <div class="public-form-grid" style="margin-top:12px">
     <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
     <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password" autocomplete="current-password"></div>
-    <div class="public-form-field full" id="staffCodeBox" hidden><label for="staffCode">Code from your email</label><input id="staffCode" inputmode="numeric" autocomplete="one-time-code"></div>
+    <div class="public-form-field full" id="staffCodeBox" hidden><label for="staffCode">Code from your email</label><input id="staffCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"></div>
   </div>
   <button class="public-btn public-btn-primary" type="button" id="staffGo" style="width:100%;margin-top:10px"></button>
   <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="https://developers.google.com/identity/images/g-logo.png" alt="" width="20" height="20">Continue with Google</button>
@@ -4971,7 +4985,7 @@ $('staffGo').onclick=async()=>{
   try{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='code'){
-      const token=$('staffCode').value.trim();if(!token)throw new Error('Enter the code from your email.');
+      const token=$('staffCode').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Enter the complete six-digit code from your email.');
       await staffEnter(await authCall('/auth/v1/verify','POST',{type:'email',email:pendingEmail,token}));
     }else if(staffMode==='signup'){
       await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
@@ -5116,7 +5130,7 @@ openSchoolRoleLogin=function(role){
   if(token&&directorOAuth){
     localStorage.removeItem('mokel_director_oauth');history.replaceState(null,'',siteURL());
     sbSession={access_token:token,refresh_token:refreshToken};$('dirScreen').hidden=false;$('dirLogin').hidden=false;
-    try{await authCall('/rest/v1/rpc/director_claim','POST',{},token);await dirAfterLogin();}
+    try{await dirAfterLogin();}
     catch(e){$('dirHint').textContent=/password/i.test(e.message)?e.message:'This Google account is not registered as the General Mokel director. Please use the director account email.';sbSession=null;}
     return;
   }

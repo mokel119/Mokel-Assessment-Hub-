@@ -966,12 +966,13 @@ td{background:white}
     <div id="staffPasswordStatus" class="csv-help" role="status" aria-live="polite"></div>
     <hr style="margin:18px 0;border:0;border-top:1px solid #dce3ed">
     <h3>Change Staff Login Email</h3>
-    <p>Enter the new email address you want to use for this school's staff account. You must confirm the change from the email message before the new address becomes active.</p>
+    <p>Enter the new email address you want to use for this school's staff account. We send a code to the new address. It becomes active once you enter that code.</p>
     <div class="form-grid">
       <div class="field"><label for="staffNewEmail">New login email</label><input id="staffNewEmail" type="email" autocomplete="email" placeholder="Enter your new email address"></div>
       <div class="field"><label for="staffEmailCurrentPassword">Current password</label><input id="staffEmailCurrentPassword" type="password" autocomplete="current-password" placeholder="Verify your current password"></div>
     </div>
-    <div class="form-actions"><button class="btn" type="button" onclick="changeStaffEmail()">Update Login Email</button></div>
+    <div class="field" id="staffEmailCodeBox" hidden><label for="staffEmailCode">Code sent to your new email</label><input id="staffEmailCode" inputmode="numeric" autocomplete="one-time-code"></div>
+    <div class="form-actions"><button class="btn" type="button" onclick="changeStaffEmail()">Send code</button></div>
     <div id="staffEmailStatus" class="csv-help" role="status" aria-live="polite"></div>
   </div>
   <div class="panel">
@@ -4423,7 +4424,7 @@ window.addEventListener('submit',async function(event){
 .dir-email-history-item{border-top:1px solid #e6eaf0;padding:12px 0}.dir-email-history-item p{overflow-wrap:anywhere}
 </style>
 <div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="email" onclick="dirTab('email')">Email Centre</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
-<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
+<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirSetupWrap" hidden><label for="dirSetupKey">One-time director setup key</label><input id="dirSetupKey" type="password" autocomplete="off" placeholder="Enter the setup key from Supabase SQL results"></div><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Code from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code"></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
@@ -4451,35 +4452,45 @@ function toggleDirectorMenu(){const nav=$('dirHeaderNav');if(!nav||nav.hidden)re
 async function dirRenderAuth(){
   try{dirRegistrationAvailable=await authCall('/rest/v1/rpc/director_registration_available','POST',{});}
   catch(e){dirRegistrationAvailable=false;$('dirHint').textContent='Director registration status could not be checked. Apply the director security SQL update first.';}
-  if(!dirRegistrationAvailable)dirAuthMode='login';
-  $('dirAuthTitle').textContent=dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
-  $('dirSubmit').textContent=dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
+  if(!dirRegistrationAvailable&&dirAuthMode==='signup')dirAuthMode='login';
+  $('dirAuthTitle').textContent=dirAuthMode==='code'?'Confirm your email':dirAuthMode==='signup'?'Register the General Director':dirAuthMode==='reset'?'Set a new director password':'Director sign in';
+  $('dirSubmit').textContent=dirAuthMode==='code'?'Confirm code':dirAuthMode==='signup'?'Create director account':dirAuthMode==='reset'?'Update password':'Sign in';
   $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';$('dirSetupWrap').hidden=dirAuthMode!=='signup';
   $('dirForgot').hidden=dirAuthMode!=='login';$('dirGoogle').hidden=dirAuthMode!=='login';
   $('dirEmail').closest('label')?.toggleAttribute('hidden',dirAuthMode==='reset');$('dirEmail').hidden=dirAuthMode==='reset';
-  $('dirPasswordWrap').hidden=false;$('dirPass').required=true;$('dirPass').value='';$('dirPass').placeholder=dirAuthMode==='reset'?'New password (at least 8 characters)':'Password';
+  const coding=dirAuthMode==='code';$('dirCodeWrap').hidden=!coding;$('dirCode').value='';$('dirCode').required=coding;
+  $('dirEmail').required=dirAuthMode!=='reset';$('dirPasswordWrap').hidden=coding;$('dirPass').required=!coding;$('dirPass').value='';$('dirPass').placeholder=dirAuthMode==='reset'?'New password (at least 8 characters)':'Password';
 }
 async function dirAuthSubmit(){
   const email=$('dirEmail').value.trim().toLowerCase(),password=$('dirPass').value;
   $('dirHint').textContent='Please wait…';$('dirSubmit').disabled=true;
   try{
     if(dirAuthMode==='reset'){if(password.length<8)throw new Error('Use at least 8 characters.');await authCall('/auth/v1/user','PUT',{password},dirResetToken);dirResetToken='';dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director password updated. Please sign in with the new password.';}
+    else if(dirAuthMode==='code'){
+      const d=await authCall('/auth/v1/verify','POST',{type:'email',email,token:$('dirCode').value.trim()});
+      sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();dirAuthMode='login';
+    }
     else if(dirAuthMode==='signup'){
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
       await authCall('/rest/v1/rpc/director_registration_start','POST',{p_email:email,p_setup_key:$('dirSetupKey').value.trim()});localStorage.setItem('mokel_director_signup','1');
-      const d=await authCall('/auth/v1/signup?redirect_to='+encodeURIComponent(siteURL()),'POST',{email,password,options:{emailRedirectTo:siteURL()}});
+      const d=await authCall('/auth/v1/signup','POST',{email,password});
       if(d.access_token){sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();}
-      else{$('dirHint').textContent='Director registration started. Confirm the email address, then return and sign in. The registration option will be disabled once the director account is claimed.';dirAuthMode='login';await dirRenderAuth();}
+      else{dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='Enter the code sent to '+email+'.';}
     }else{
       sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email,password});
       await authCall('/rest/v1/rpc/director_claim','POST',{},sbSession.access_token);
       await dirAfterLogin();
     }
-  }catch(e){sbSession=null;$('dirHint').textContent=e.message||'Director sign-in failed.';}
+  }catch(e){
+    sbSession=null;
+    if(dirAuthMode==='login'&&/not confirmed/i.test(e.message)){try{await authCall('/auth/v1/resend','POST',{type:'signup',email});dirAuthMode='code';await dirRenderAuth();$('dirHint').textContent='Enter the code sent to '+email+'.';}catch(x){$('dirHint').textContent=x.message;}}
+    else $('dirHint').textContent=e.message||'Director sign-in failed.';
+  }
   finally{$('dirSubmit').disabled=false;}
 }
 async function dirAfterLogin(){
   if(await mokelCall('is_director',{})!==true)throw new Error('This email is not registered as the General Mokel director.');
+  await ensurePassword(sbSession.access_token);
   $('dirPass').value='';$('dirLogin').hidden=true;$('dirDash').hidden=false;$('dirHeaderNav').hidden=false;$('dirHeaderNav').classList.remove('open');$('dirMobileMenu').setAttribute('aria-expanded','false');await refresh();dirTab('overview');
 }
 async function dirForgotPassword(){
@@ -4561,6 +4572,30 @@ async function sendFeedback(){
   try{await mokelCall('submit_feedback',{p_type:$('fbType').value,p_school:readSystemSettings().schoolName||'School',p_phone:readSystemSettings().schoolPhone||'',p_body:text});$('fbText').value='';showToast('Sent to the Mokel director.');}
   catch(e){showToast(e.message);}
 }
+const ACTIONS={suspend:'Paused',terminate:'Temporarily deleted',reactivate:'Restored',delete:'Permanently deleted'};
+async function schoolAction(r,action){
+  const verb={suspend:'pausing',terminate:'temporarily deleting',reactivate:'restoring',delete:'permanently deleting'}[action];
+  const reason=prompt('Reason for '+verb+' '+r.school_name+':');
+  if(reason===null)return;
+  if(!reason.trim()){alert('A reason is required.');return;}
+  if(action==='delete'){
+    if(prompt('This cannot be undone. Type the school code '+r.school_code+' to confirm:')!==r.school_code)return;
+  }else if(!confirm(ACTIONS[action]+': '+r.school_name+'?'))return;
+  try{
+    const log=()=>sb('/rest/v1/rpc/mokel_log_school_action','POST',{p_code:r.school_code,p_name:r.school_name,p_action:action,p_reason:reason.trim()});
+    if(action==='delete'){await log();await sb('/rest/v1/rpc/mokel_remove_school','POST',{p_school_code:r.school_code});}
+    else{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:action,p_reason:reason.trim()});await log();}
+    await refresh();dirTab('schools');
+  }catch(e){dirFail(e);}
+}
+async function sendMail(payload){
+  await sb('/rest/v1/rpc/is_director','POST',{}); // refreshes an expired session
+  let res;try{res=await fetch(SB_URL+'/functions/v1/mokel-email',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+sbSession.access_token},body:JSON.stringify(payload)});}
+  catch(e){throw new Error('Could not reach mokel-email. Check that it is deployed.');}
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok||d.error)throw new Error(d.error||d.message||'status '+res.status);
+  return d;
+}
 function dirTab(tab){
   document.querySelectorAll('#dirTabs button').forEach(b=>b.classList.toggle('alt',b.dataset.t!==tab));
   $('dirApps').hidden=tab!=='apps';const box=$('dirPanel');box.hidden=tab==='apps';box.textContent='';if(tab==='apps'){load();return;}
@@ -4584,39 +4619,28 @@ function dirTab(tab){
     schools.forEach(r=>{
       const c=card(),last=r.last_used||r.last_used_at;
       const dormant=!last||Date.now()-new Date(last).getTime()>=period*864e5;
-      el('h3',r.school_name,c);const accessState=r.access_state||'active';el('span',accessState==='terminated'?'Terminated':accessState==='suspended'?'Suspended':r.paused?'Paused':dormant?'Dormant':'Active',c,'tag');
+      el('h3',r.school_name,c);const accessState=r.access_state||'active';el('span',accessState==='terminated'?'Temporarily deleted':accessState==='suspended'?'Paused':r.paused?'Paused':dormant?'Dormant':'Active',c,'tag');
       el('p','Code '+r.school_code+' • Last activity: '+(last?new Date(last).toLocaleDateString():'No activity recorded')+' • Trial ends '+(r.trial_ends||'not set')+' • '+(r.paid?'Paid':'Not paid'),c);
       el('p','Plan',c);const sel=el('select','',c);['Trial','Normal','Medium','Premium'].forEach(p=>sel.add(new Option(p,p)));sel.value=r.plan||'Trial';sel.onchange=()=>save(r.id,{plan:sel.value});
+      if(accessState!=='active'&&r.access_reason)el('p','Reason: '+r.access_reason,c);
       const actions=el('div','',c,'dir-school-actions');
-      if(accessState!=='terminated')button(accessState==='suspended'?'Reactivate school':'Suspend school',actions,async()=>{
-        const action=accessState==='suspended'?'reactivate':'suspend';
-        const reason=prompt(action==='reactivate'?'Reason for reactivation (optional):':'Reason for temporarily suspending this school:',r.access_reason||'');
-        if(reason===null)return;
-        if(action==='suspend'&&!reason.trim()){alert('Enter a reason for suspension.');return;}
-        try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:action,p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
-      },'alt');
-      if(accessState==='terminated'){
-        button('Reactivate terminated school',actions,async()=>{
-          if(!confirm('Reactivate '+r.school_name+'? Its stored records will remain unchanged; staff will need to sign in again.'))return;
-          const reason=prompt('Reason for reactivation (optional):','');if(reason===null)return;
-          try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:'reactivate',p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
-        });
+      if(accessState==='active'){
+        button('Pause account',actions,()=>schoolAction(r,'suspend'),'alt');
+        button('Temporarily delete',actions,()=>schoolAction(r,'terminate'),'alt');
       }else{
-        button('Terminate service (retain records)',actions,async()=>{
-          const reason=prompt('Reason for terminating service. This blocks access but does NOT delete school records:','');
-          if(reason===null)return;if(!reason.trim()){alert('Enter a termination reason.');return;}
-          if(!confirm('Terminate Mokel service for '+r.school_name+'? All school records will be retained. This can later be reactivated by the Director.'))return;
-          try{await sb('/rest/v1/rpc/mokel_director_set_school_access','POST',{p_school_code:r.school_code,p_action:'terminate',p_reason:reason});await refresh();dirTab('schools');}catch(e){dirFail(e);}
-        },'alt');
+        button(accessState==='terminated'?'Restore account':'Resume account',actions,()=>schoolAction(r,'reactivate'));
+        if(accessState==='suspended')button('Temporarily delete',actions,()=>schoolAction(r,'terminate'),'alt');
       }
-      button('Permanently delete school',actions,async()=>{
-        if(!confirm('PERMANENT DELETION: This invokes the existing school-removal procedure and may remove linked records. Continue only if you have an authorised retention/deletion basis.'))return;
-        const confirmCode=prompt('Type the exact school code '+r.school_code+' to confirm permanent deletion:');
-        if(confirmCode!==r.school_code)return;
-        try{await sb('/rest/v1/rpc/mokel_remove_school','POST',{p_school_code:r.school_code});await refresh();dirTab('schools');}catch(e){dirFail(e);}
-      },'alt');
+      button('Delete permanently',actions,()=>schoolAction(r,'delete'),'alt').style.color='#b91c1c';
       contact(r,c,'school','Hello '+r.contact_name+', this is Mokel Assessment Hub checking on '+r.school_name+'.');
     });
+  }
+  if(tab==='schools'){
+    const h=card();el('h3','Account action history',h);const rows=el('div','',h);rows.textContent='Loading…';
+    sb('/rest/v1/mokel_school_actions?select=*&order=created_at.desc&limit=50').then(list=>{
+      rows.textContent=list.length?'':'No actions yet.';
+      list.forEach(a=>el('p',new Date(a.created_at).toLocaleString()+' • '+(a.school_name||a.school_code)+' • '+ACTIONS[a.action]+(a.reason?' • '+a.reason:''),rows));
+    }).catch(()=>rows.textContent='History needs the new SQL file to be run.');
   }
   if(tab==='feedback'){
     if(!feed.length)el('p','No complaints or suggestions yet.',box);
@@ -4639,31 +4663,46 @@ function dirTab(tab){
   }
   if(tab==='email'){
     const c=card();el('h2','Director Email Centre',c);
-    el('p','Compose announcements for approved active schools. Save drafts, schedule delivery, or send immediately. Each school receives an individual email and delivery results are recorded.',c);
-    const allWrap=el('label','',c);allWrap.style.display='flex';allWrap.style.alignItems='center';allWrap.style.gap='9px';
-    const all=el('input','',allWrap);all.type='checkbox';all.id='dirEmailAll';all.checked=true;el('span','Send to all approved active schools',allWrap);
-    const schoolLabel=el('label','Select individual schools',c);schoolLabel.htmlFor='dirEmailSchools';
-    const select=el('select','',c);select.id='dirEmailSchools';select.multiple=true;select.size=6;select.style.width='100%';select.style.minHeight='130px';
-    schools.forEach(r=>{const opt=new Option((r.school_name||'School')+' — '+(r.school_code||'')+' — '+(r.email||'No email'),r.school_code);select.add(opt);});
-    select.disabled=true;all.onchange=()=>{select.disabled=all.checked;};
-    const subjectLabel=el('label','Subject',c);const subject=el('input','',c);subject.id='dirEmailSubject';subject.maxLength=180;subject.placeholder='e.g. Important Mokel Assessment Hub update';subject.style.width='100%';
-    const messageLabel=el('label','Message',c);const message=el('textarea','',c);message.id='dirEmailMessage';message.maxLength=12000;message.rows=8;message.placeholder='Write your announcement here…';message.style.width='100%';
-    const scheduleWrap=el('div','',c);scheduleWrap.className='dir-settings-grid';const dateBox=el('div','',scheduleWrap);el('label','Schedule date and time',dateBox);const scheduleAt=el('input','',dateBox);scheduleAt.id='dirEmailScheduleAt';scheduleAt.type='datetime-local';
-    const status=el('p','',c);status.id='dirEmailStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-    let editingJobId=null;
-    const audience=()=>({all_schools:all.checked,school_codes:[...select.selectedOptions].map(o=>o.value)});
-    const valid=()=>{if(!subject.value.trim()||!message.value.trim()){status.textContent='Enter both a subject and a message.';return false;}const a=audience();if(!a.all_schools&&!a.school_codes.length){status.textContent='Select at least one school or choose all approved active schools.';return false;}return true;};
-    const callMail=async(payload)=>await sb('/functions/v1/mokel-email','POST',payload);
-    const resetComposer=()=>{editingJobId=null;subject.value='';message.value='';scheduleAt.value='';all.checked=true;select.disabled=true;[...select.options].forEach(o=>o.selected=false);};
-    button('Save draft',c,async()=>{if(!valid())return;status.textContent='Saving draft…';try{const r=await callMail({action:'save_draft',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),...audience()});editingJobId=r.job.id;status.textContent='Draft saved.';await renderEmailJobs();}catch(e){status.textContent='Draft could not be saved: '+e.message;}},'alt');
-    button('Schedule email',c,async()=>{if(!valid())return;if(!scheduleAt.value){status.textContent='Choose a date and time for delivery.';return;}const when=new Date(scheduleAt.value);if(Number.isNaN(when.getTime())||when.getTime()<Date.now()+60000){status.textContent='Choose a delivery time at least one minute in the future.';return;}if(!confirm('Schedule this email for '+when.toLocaleString()+'?'))return;status.textContent='Scheduling email…';try{const r=await callMail({action:'schedule',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),scheduled_at:when.toISOString(),...audience()});editingJobId=r.job.id;status.textContent='Email scheduled successfully.';resetComposer();await renderEmailJobs();}catch(e){status.textContent='Email could not be scheduled: '+e.message;}},'alt');
-    button('Send now',c,async()=>{if(!valid())return;if(!confirm(all.checked?'Send this email to all approved active schools now?':'Send this email to '+audience().school_codes.length+' selected school(s) now?'))return;status.textContent='Sending emails…';try{const r=await callMail({action:'send_now',id:editingJobId,subject:subject.value.trim(),message:message.value.trim(),...audience()});status.textContent='Sending completed: '+r.sent_count+' sent, '+r.failed_count+' failed.';resetComposer();await refresh();dirTab('email');}catch(e){status.textContent='Email could not be sent: '+e.message;}},'');
-    const jobsCard=card();el('h2','Saved drafts and scheduled emails',jobsCard);const jobsBox=el('div','',jobsCard);jobsBox.id='dirEmailJobs';
-    async function renderEmailJobs(){jobsBox.textContent='Loading saved emails…';try{const r=await callMail({action:'list_jobs'});jobsBox.textContent='';if(!r.jobs?.length){el('p','No saved drafts or scheduled emails.',jobsBox);return;}r.jobs.forEach(job=>{const item=el('div','',jobsBox,'dir-email-history-item');el('h3',job.subject||'Untitled email',item);el('p',(job.status||'').toUpperCase()+' • '+(job.scheduled_at?new Date(job.scheduled_at).toLocaleString():'Not scheduled')+' • Updated '+new Date(job.updated_at).toLocaleString(),item);el('p',job.all_schools?'All approved active schools':(job.school_codes||[]).join(', '),item);button('Edit',item,()=>{editingJobId=job.id;subject.value=job.subject;message.value=job.message;all.checked=!!job.all_schools;select.disabled=all.checked;[...select.options].forEach(o=>o.selected=(job.school_codes||[]).includes(o.value));scheduleAt.value=job.scheduled_at?new Date(new Date(job.scheduled_at).getTime()-new Date(job.scheduled_at).getTimezoneOffset()*60000).toISOString().slice(0,16):'';status.textContent='Editing saved '+job.status+'.';window.scrollTo({top:c.offsetTop,behavior:'smooth'});},'alt');if(job.status==='scheduled'||job.status==='draft')button(job.status==='scheduled'?'Cancel schedule':'Delete draft',item,async()=>{if(!confirm(job.status==='scheduled'?'Cancel this scheduled email?':'Delete this draft?'))return;try{await callMail({action:'delete_job',id:job.id});if(editingJobId===job.id)resetComposer();await renderEmailJobs();}catch(e){alert(e.message);}},'alt');});}catch(e){jobsBox.textContent='Saved emails could not be loaded: '+e.message;}}
-    renderEmailJobs();
-    const history=card();el('h2','Sent email history',history);
-    if(!Array.isArray(dirEmailHistory)||!dirEmailHistory.length)el('p','No email campaigns have been recorded yet.',history);
-    (Array.isArray(dirEmailHistory)?dirEmailHistory:[]).forEach(row=>{const item=el('div','',history,'dir-email-history-item');el('h3',row.subject||'Untitled campaign',item);el('p',(row.audience==='all_approved_schools'?'All approved schools':'Selected schools')+' • '+new Date(row.created_at).toLocaleString(),item);el('p',String(row.sent_count||0)+' sent • '+String(row.failed_count||0)+' failed • '+String(row.recipient_count||0)+' recipients',item);if(Array.isArray(row.recipients)){const details=el('details','',item);el('summary','View recipient details',details);row.recipients.forEach(rec=>el('p',(rec.school_name||rec.school_code||'School')+' — '+(rec.email||'')+' — '+(rec.status||'unknown')+(rec.error?' — '+rec.error:''),details));}});
+    el('p','Write to approved, active schools. Use {name} where each school’s name should appear.',c);
+    const who=el('select','',c);who.setAttribute('aria-label','Recipients');who.add(new Option('All active schools',''));
+    const targets=schools.filter(r=>(r.access_state||'active')==='active'&&r.email);
+    targets.forEach(r=>who.add(new Option(r.school_name,r.school_code)));
+    const subject=el('input','',c);subject.placeholder='Subject';subject.maxLength=180;subject.style.width='100%';
+    const message=el('textarea','',c);message.placeholder='Message';message.rows=7;message.maxLength=12000;message.style.width='100%';
+    const status=el('p','',c);status.setAttribute('role','status');
+    const draft=()=>({subject:subject.value.trim(),message:message.value.trim(),school_codes:who.value?[who.value]:[]});
+    const ready=()=>{if(!subject.value.trim()||!message.value.trim()){status.textContent='Enter a subject and a message.';return false;}return true;};
+    const send=button('Send email',c,async()=>{
+      if(!ready()||!confirm('Send this email to '+(who.value?who.selectedOptions[0].text:'all active schools')+'?'))return;
+      status.textContent='Sending…';send.disabled=true;
+      try{const d=await sendMail(draft());status.textContent='Sent to '+d.sent+' of '+d.total+' schools.'+(d.detail?' Problem: '+d.detail:'');list();}
+      catch(e){status.textContent='Email not sent: '+e.message;}
+      send.disabled=false;
+    });
+    button('Open in my email app',c,()=>{
+      const to=targets.filter(r=>!who.value||r.school_code===who.value).map(r=>r.email);
+      if(!to.length){status.textContent='No active schools found.';return;}
+      location.href='mailto:?bcc='+to.join(',')+'&subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(message.value.replaceAll('{name}','there'));
+    },'alt');
+    el('p','Or schedule it: date and time',c);const when=el('input','',c);when.type='datetime-local';when.setAttribute('aria-label','Delivery date and time');
+    button('Schedule email',c,async()=>{
+      if(!ready())return;const at=new Date(when.value);
+      if(isNaN(at)||at<=new Date()){status.textContent='Choose a date and time in the future.';return;}
+      try{await sendMail({...draft(),send_at:at.toISOString()});status.textContent='Email scheduled.';list();}
+      catch(e){status.textContent='Not scheduled: '+e.message;}
+    },'alt');
+    const jobs=card();el('h2','Scheduled and sent emails',jobs);const box2=el('div','',jobs);
+    async function list(){
+      try{
+        const rows=await sb('/rest/v1/mokel_scheduled_emails?select=id,subject,send_at,status,sent_count,detail&order=send_at.desc&limit=20');
+        box2.textContent=rows.length?'':'Nothing yet.';
+        rows.forEach(m=>{const item=el('div','',box2,'dir-email-history-item');
+          el('p',m.subject+' • '+new Date(m.send_at).toLocaleString()+' • '+m.status+(m.sent_count!=null?' ('+m.sent_count+' sent)':'')+(m.detail?' • '+m.detail:''),item);
+          if(m.status==='pending')button('Cancel',item,async()=>{try{await sb('/rest/v1/mokel_scheduled_emails?id=eq.'+m.id+'&status=eq.pending','DELETE');list();}catch(e){status.textContent=e.message;}},'alt');
+        });
+      }catch(e){box2.textContent='Scheduling needs the new SQL file to be run.';}
+    }
+    list();
   }
   if(tab==='settings'){
     const cfg=dirSettings||{};
@@ -4692,7 +4731,28 @@ function dirTab(tab){
     button('Update password',c,async()=>{if(!oldp.value){status.textContent='Enter your current password first.';return;}if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:oldp.value});await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});oldp.value='';p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':e.message;}});
     const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
     const emailOld=el('input','',c);emailOld.type='password';emailOld.placeholder='Current password (required)';
-    button('Change email',c,async()=>{if(!emailOld.value){status.textContent='Enter your current password first.';return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){status.textContent='Enter a valid email address.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});localStorage.setItem('mokel_director_email_change','1');await directorAuthRequest('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email:email.value.trim().toLowerCase()});emailOld.value='';status.textContent='Email change requested. Supabase may send confirmation messages to both your current and new addresses when secure email change is enabled. The old address remains the login email until the new address is confirmed; after confirmation, the account email is replaced. This does not create a second Director account.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':e.message;}});
+    const emailCode=el('input','',c);emailCode.inputMode='numeric';emailCode.placeholder='Code sent to the new email';emailCode.hidden=true;
+    let newAddress='';
+    const emailBtn=button('Send code',c,async()=>{
+      const next=email.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)){status.textContent='Enter a valid email address.';return;}
+      try{
+        if(newAddress===next&&emailCode.value.trim()){
+          status.textContent='Checking the code…';
+          const d=await authCall('/auth/v1/verify','POST',{type:'email_change',email:next,token:emailCode.value.trim()});
+          if(!d.access_token)throw new Error('Supabase also wants a code from your old email. Turn off Secure email change, then try again.');
+          await authCall('/rest/v1/rpc/director_sync_email','POST',{},d.access_token);
+          dirLogout();await openDirector();$('dirHint').textContent='Email changed. Sign in with your new email.';
+        }else{
+          if(!emailOld.value){status.textContent='Enter your current password first.';return;}
+          status.textContent='Sending the code…';
+          const me=await directorAuthRequest('/auth/v1/user','GET');
+          await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:emailOld.value});
+          await directorAuthRequest('/auth/v1/user','PUT',{email:next});
+          newAddress=next;emailOld.value='';emailCode.hidden=false;emailBtn.textContent='Confirm code';status.textContent='Enter the code sent to your new email.';
+        }
+      }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect.':e.message;}
+    });
   }
 
 }
@@ -4785,15 +4845,16 @@ async function submitSchoolPayment(){
   <div class="public-form-grid" style="margin-top:12px">
     <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
     <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password" autocomplete="current-password"></div>
+    <div class="public-form-field full" id="staffCodeBox" hidden><label for="staffCode">Code from your email</label><input id="staffCode" inputmode="numeric" autocomplete="one-time-code"></div>
   </div>
   <button class="public-btn public-btn-primary" type="button" id="staffGo" style="width:100%;margin-top:10px"></button>
   <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="https://developers.google.com/identity/images/g-logo.png" alt="" width="20" height="20">Continue with Google</button>
   <div id="staffMessage" class="public-modal-note" role="alert" style="display:none"></div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="public-btn public-btn-outline" type="button" id="staffSwitch"></button><button class="public-btn public-btn-outline" type="button" id="staffForgot">Forgot password?</button><button class="public-btn public-btn-outline" type="button" onclick="closePublicModal('staffAuthModal')">Cancel</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="public-btn public-btn-outline" type="button" id="staffSwitch"></button><button class="public-btn public-btn-outline" type="button" id="staffForgot">Forgot password?</button><button class="public-btn public-btn-outline" type="button" id="staffResend" hidden>Send a new code</button><button class="public-btn public-btn-outline" type="button" onclick="closePublicModal('staffAuthModal')">Cancel</button></div>
 </div></div>
 <script>
 const STAFF_KEY='mokel_staff_session',CODE_KEY='mokel_pending_code',OWNER_KEY='mokel_device_owner';
-let staffMode='login',staffOK=false;
+let staffMode='login',staffOK=false,pendingEmail='';
 const siteURL=()=>location.origin+location.pathname;
 const getCode=()=>window.mokelSchoolCode||localStorage.getItem(CODE_KEY)||'';
 async function authCall(path,method,body,token){
@@ -4813,6 +4874,26 @@ async function staffAuthorizedCall(path,method,body){
       return await authCall(path,method,body,saved.access_token);
     }catch(refreshError){throw firstError;}
   }
+}
+/* Google accounts create a password before going further */
+async function ensurePassword(token){
+  const u=await authCall('/auth/v1/user','GET',null,token),ways=u.app_metadata?.providers||[];
+  if(!ways.includes('google')||ways.includes('email')||u.user_metadata?.password_set)return;
+  await new Promise((done,cancel)=>{
+    const back=document.createElement('div');back.className='public-modal-backdrop active';back.style.zIndex='100000';
+    back.innerHTML='<form class="public-modal" role="dialog" aria-modal="true" aria-label="Create your password"><h2>Create your password</h2><p>Set a password before you continue. You can then sign in with Google or with your email and this password.</p><div class="public-form-field"><label>New password (at least 8 characters)<input type="password" minlength="8" required autocomplete="new-password" style="width:100%"></label></div><div class="public-form-field"><label>Type it again<input type="password" minlength="8" required autocomplete="new-password" style="width:100%"></label></div><button class="public-btn public-btn-primary" type="submit" style="width:100%;margin-top:12px">Save and continue</button><button class="public-btn public-btn-outline" type="button" style="width:100%;margin-top:8px">Cancel</button><div class="public-modal-note" role="alert" hidden></div></form>';
+    document.body.appendChild(back);
+    const form=back.querySelector('form'),[a,b]=form.querySelectorAll('input'),note=form.querySelector('[role=alert]');
+    const say=t=>{note.hidden=false;note.textContent=t;};
+    form.querySelector('[type=button]').onclick=()=>{back.remove();cancel(new Error('Create a password to continue.'));};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(a.value!==b.value)return say('The two passwords do not match.');
+      say('Saving…');
+      try{await authCall('/auth/v1/user','PUT',{password:a.value,data:{password_set:true}},token);back.remove();done();}
+      catch(x){say(x.message);}
+    };
+  });
 }
 async function verifyStaffCurrentPassword(password){
   if(!password)throw new Error('Enter your current password first.');
@@ -4835,35 +4916,46 @@ async function changeStaffPassword(){
   }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':(e.message||'Password could not be updated.');}
   finally{if(button)button.disabled=false;}
 }
+let staffNewAddress='';
 async function changeStaffEmail(){
-  const email=$('staffNewEmail').value.trim().toLowerCase(),old=$('staffEmailCurrentPassword').value,status=$('staffEmailStatus');
-  status.textContent='';
-  if(!old){status.textContent='Enter your current password first.';return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Enter a valid email address.';return;}
+  const email=$('staffNewEmail').value.trim().toLowerCase(),old=$('staffEmailCurrentPassword').value,code=$('staffEmailCode').value.trim(),status=$('staffEmailStatus');
   const button=document.querySelector('#settings button[onclick="changeStaffEmail()"]');
-  if(button)button.disabled=true;
-  status.textContent='Submitting email change…';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Enter a valid email address.';return;}
+  button.disabled=true;
   try{
-    const current=await staffAuthorizedCall('/auth/v1/user','GET');
-    await verifyStaffCurrentPassword(old);
-    if((current.email||'').trim().toLowerCase()===email){status.textContent='This is already the email address on your account.';return;}
-    await staffAuthorizedCall('/auth/v1/user?redirect_to='+encodeURIComponent(siteURL()),'PUT',{email});
-    status.textContent='Email change requested. Supabase may send confirmation messages to both your current and new addresses when secure email change is enabled. Your current address remains the login email until the new address is confirmed; then the same staff account uses the new address. No second account is created.';
-    $('staffNewEmail').value='';$('staffEmailCurrentPassword').value='';
-  }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No email-change link was sent.':(e.message||'The email address could not be updated. Please try again.');}
-  finally{if(button)button.disabled=false;}
+    if(staffNewAddress===email&&code){
+      status.textContent='Checking the code…';
+      const d=await authCall('/auth/v1/verify','POST',{type:'email_change',email,token:code});
+      if(!d.access_token)throw new Error('Supabase also wants a code from your old email. Turn off Secure email change, then try again.');
+      await authCall('/rest/v1/rpc/staff_sync_email','POST',{},d.access_token);
+      try{await authCall('/rest/v1/rpc/staff_logout','POST',{p_code:getCode()},d.access_token);}catch(e){}
+      clearInterval(staffHeartbeatTimer);staffOK=false;sessionStorage.removeItem(STAFF_KEY);sessionStorage.removeItem('mokel_staff_auth');
+      staffNewAddress='';$('staffNewEmail').value='';$('staffEmailCurrentPassword').value='';$('staffEmailCode').value='';$('staffEmailCodeBox').hidden=true;button.textContent='Send code';status.textContent='';
+      showSchoolRoleSelection();closePublicModal('schoolRoleModal');openStaffAuth('login');staffSay('Email changed. Sign in with your new email.');
+    }else{
+      if(!old){status.textContent='Enter your current password first.';return;}
+      status.textContent='Sending the code…';
+      if(await verifyStaffCurrentPassword(old)===email){status.textContent='This is already your email address.';return;}
+      await staffAuthorizedCall('/auth/v1/user','PUT',{email});
+      staffNewAddress=email;$('staffEmailCodeBox').hidden=false;button.textContent='Confirm code';status.textContent='Enter the code sent to your new email.';
+    }
+  }catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect.':e.message;}
+  finally{button.disabled=false;}
 }
 function staffSay(text){const m=$('staffMessage');m.style.display=text?'block':'none';m.textContent=text||'';}
 function staffShow(mode){
   staffMode=mode;staffSay('');$('staffPass').value='';
-  const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel']}[mode];
+  const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel'],code:['Confirm your email','Confirm code','Back to sign in']}[mode];
   $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
-  $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':'';
-  $('staffEmailBox').hidden=mode==='reset';$('staffPassBox').hidden=mode==='forgot';
+  $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':mode==='code'?'Enter the code sent to '+pendingEmail+'.':'';
+  $('staffCodeBox').hidden=$('staffResend').hidden=mode!=='code';$('staffCode').value='';
+  $('staffEmailBox').hidden=mode==='reset'||mode==='code';$('staffPassBox').hidden=mode==='forgot'||mode==='code';
   $('staffGoogle').hidden=mode!=='login';$('staffForgot').hidden=mode!=='login';$('staffSwitch').hidden=mode==='login'&&localStorage.getItem('mokel_staff_activated:'+getCode())==='1';
 }
 function openStaffAuth(mode='login'){staffShow(mode);openPublicModal('staffAuthModal');}
 let resetToken='';
+$('staffResend').onclick=async()=>{try{await authCall('/auth/v1/resend','POST',{type:'signup',email:pendingEmail});staffSay('A new code has been sent.');}catch(e){staffSay(e.message);}};
+$('staffCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('staffGo').click();});
 $('staffSwitch').onclick=()=>{
   if(staffMode==='login')staffShow('signup');
   else staffShow('login');
@@ -4873,22 +4965,20 @@ $('staffGoogle').onclick=()=>{localStorage.setItem(CODE_KEY,getCode());location.
 $('staffPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('staffGo').click();});
 $('staffGo').onclick=async()=>{
   const email=$('staffEmail').value.trim(),password=$('staffPass').value,back='?redirect_to='+encodeURIComponent(siteURL());
-  if(staffMode!=='reset'&&!email){staffSay('Enter your email.');return;}
+  if(staffMode!=='reset'&&staffMode!=='code'&&!email){staffSay('Enter your email.');return;}
   if((staffMode==='signup'||staffMode==='reset')&&password.length<8){staffSay('Use at least 8 characters.');return;}
   $('staffGo').disabled=true;staffSay('Please wait…');
   try{
     localStorage.setItem(CODE_KEY,getCode());
-    if(staffMode==='signup'){
+    if(staffMode==='code'){
+      const token=$('staffCode').value.trim();if(!token)throw new Error('Enter the code from your email.');
+      await staffEnter(await authCall('/auth/v1/verify','POST',{type:'email',email:pendingEmail,token}));
+    }else if(staffMode==='signup'){
       await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
-      const d=await authCall('/auth/v1/signup'+back,'POST',{email,password,options:{emailRedirectTo:siteURL()}});
-      if(d.access_token){
-        await staffEnter(d);
-      }else if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){
-        staffSay('An account with this email may already exist. Please sign in or use Forgot password? if you cannot remember your password.');
-      }else{
-        staffShow('login');$('staffSwitch').hidden=true;localStorage.setItem('mokel_staff_activated:'+getCode(),'1');
-        staffSay('Account created. Please check your email and click the confirmation link. After confirmation, return here and sign in with your email and password.');
-      }
+      const d=await authCall('/auth/v1/signup','POST',{email,password});
+      if(d.access_token){await staffEnter(d);}
+      else if((d.user||d).identities?.length===0){staffSay('An account with this email already exists. Sign in, or use Forgot password.');}
+      else{pendingEmail=email;staffShow('code');}
     }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
     else if(staffMode==='reset'){
       await authCall('/auth/v1/user','PUT',{password},resetToken);
@@ -4897,7 +4987,10 @@ $('staffGo').onclick=async()=>{
       staffSay('Your password has been updated successfully. Please sign in with your new password.');
     }
     else await staffEnter(await authCall('/auth/v1/token?grant_type=password','POST',{email,password}));
-  }catch(e){staffSay(e.message);}
+  }catch(e){
+    if(staffMode==='login'&&/not confirmed/i.test(e.message)){pendingEmail=email;try{await authCall('/auth/v1/resend','POST',{type:'signup',email});staffShow('code');}catch(x){staffSay(x.message);}}
+    else staffSay(e.message);
+  }
   $('staffGo').disabled=false;
 };
 /* Each school's records are kept apart on this device */
@@ -4933,6 +5026,8 @@ async function staffEnter(session){
   const code=getCode();if(!code)throw new Error('Tap School Login and enter your school code first.');
   const name=await authCall('/rest/v1/rpc/staff_enter','POST',{p_code:code},session.access_token);
   startStaffHeartbeat();
+  try{await ensurePassword(session.access_token);}
+  catch(e){clearInterval(staffHeartbeatTimer);try{await authCall('/rest/v1/rpc/staff_logout','POST',{p_code:code},session.access_token);}catch(x){}sessionStorage.removeItem('mokel_staff_auth');throw e;}
   const changed=switchSchool(code);
   if(changed&&!localStorage.getItem(SYSTEM_SETTINGS_KEY))localStorage.setItem(SYSTEM_SETTINGS_KEY,JSON.stringify({schoolName:name,schoolCode:code}));
   sessionStorage.setItem(STAFF_KEY,JSON.stringify({code,name}));
@@ -5022,7 +5117,7 @@ openSchoolRoleLogin=function(role){
     localStorage.removeItem('mokel_director_oauth');history.replaceState(null,'',siteURL());
     sbSession={access_token:token,refresh_token:refreshToken};$('dirScreen').hidden=false;$('dirLogin').hidden=false;
     try{await authCall('/rest/v1/rpc/director_claim','POST',{},token);await dirAfterLogin();}
-    catch(e){$('dirHint').textContent='This Google account is not registered as the General Mokel director. Please use the director account email.';sbSession=null;}
+    catch(e){$('dirHint').textContent=/password/i.test(e.message)?e.message:'This Google account is not registered as the General Mokel director. Please use the director account email.';sbSession=null;}
     return;
   }
 

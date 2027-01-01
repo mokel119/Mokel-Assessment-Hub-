@@ -4425,7 +4425,7 @@ window.addEventListener('submit',async function(event){
 .dir-email-history-item{border-top:1px solid #e6eaf0;padding:12px 0}.dir-email-history-item p{overflow-wrap:anywhere}
 </style>
 <div id="dirScreen" hidden><header class="dir-main-header"><span class="dir-brand"><span class="dir-mark">M</span><strong>MOKEL</strong></span><nav class="dir-header-nav" id="dirHeaderNav" hidden><div id="dirTabs"><button type="button" data-t="overview" onclick="dirTab('overview')">Overview</button><button type="button" data-t="apps" onclick="dirTab('apps')">Applications</button><button type="button" data-t="schools" onclick="dirTab('schools')">Schools</button><button type="button" data-t="feedback" onclick="dirTab('feedback')">Feedback</button><button type="button" data-t="payments" onclick="dirTab('payments')">Payments</button><button type="button" data-t="email" onclick="dirTab('email')">Email Centre</button><button type="button" data-t="settings" onclick="dirTab('settings')">Settings</button><button type="button" class="dir-mobile-logout" onclick="dirLogout()">Log out</button></div></nav><button type="button" class="dir-mobile-menu" id="dirMobileMenu" aria-label="Open director menu" aria-expanded="false" onclick="toggleDirectorMenu()">☰</button><button type="button" class="dir-desktop-logout" onclick="dirLogout()">Log out</button></header><main>
-<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">Six-digit OTP from your email</label><input id="dirCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"><small id="dirOtpTimer" aria-live="polite"></small></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirResendCode" class="alt" hidden>Send a new code</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
+<form id="dirLogin" class="card" onsubmit="dirAuthSubmit();return false"><h2 id="dirAuthTitle">Director sign in</h2><p id="dirHint" role="alert" aria-live="polite"></p><label for="dirEmail">Director email</label><input id="dirEmail" type="email" placeholder="Enter director email" autocomplete="username" required><div id="dirPasswordWrap"><label for="dirPass">Password</label><input id="dirPass" type="password" placeholder="Password" autocomplete="current-password" required></div><div id="dirCodeWrap" hidden><label for="dirCode">OTP from your email</label><input id="dirCode" inputmode="text" autocomplete="one-time-code" placeholder="Paste the complete OTP"><small id="dirOtpTimer" aria-live="polite"></small></div><div class="dir-auth-actions"><button id="dirSubmit">Sign in</button><button type="button" id="dirResendCode" class="alt" hidden>Send a new code</button><button type="button" id="dirSignupSwitch" class="alt" onclick="dirAuthMode='signup';dirRenderAuth()">Create director account</button><button type="button" id="dirForgot" class="alt" onclick="dirForgotPassword()">Forgot password?</button><button type="button" id="dirGoogle" class="dir-google" onclick="dirGoogleSignIn()">Continue with Google</button></div></form>
 <div id="dirDash" hidden><div id="dirPanel"></div><div id="dirApps"><div id="dirFilters"></div><details class="card"><summary>Terms sent with a school code</summary><textarea id="dirTerms" rows="5">You may use the portal free for 7 days. Payment is due after the 7 days. By using your school code you agree to these terms.</textarea></details><div id="dirList"></div></div></div>
 </main></div>
 <script>
@@ -4433,6 +4433,9 @@ const NAMES={new:'New',contacted:'Contacted',needs_correction:'Needs correction'
 let dirRows=[],dirFilter='new',dirAuthMode='login',dirRegistrationAvailable=false,dirResetToken='',dirPaymentRows=[],dirSettings={},dirEmailHistory=[];
 let directorOtpExpiresAt=0,staffOtpExpiresAt=0,dirOtpInterval=null,staffOtpInterval=null;
 function startOtpCountdown(kind){const isDir=kind==='director',button=$(isDir?'dirResendCode':'staffResend'),label=$(isDir?'dirOtpTimer':'staffOtpTimer');let expires=Date.now()+90000,resend=Date.now()+60000;if(isDir){directorOtpExpiresAt=expires;clearInterval(dirOtpInterval);}else{staffOtpExpiresAt=expires;clearInterval(staffOtpInterval);}if(button)button.disabled=true;const tick=()=>{const now=Date.now(),left=Math.max(0,Math.ceil((expires-now)/1000)),wait=Math.max(0,Math.ceil((resend-now)/1000));if(label)label.textContent=left?`Code expires in ${left}s${wait?` • Resend available in ${wait}s`:' • You can resend now'}`:'Code expired. Request a new code.';if(button){button.disabled=wait>0;button.textContent=wait?`Resend in ${wait}s`:'Resend code';}if(!left){clearInterval(isDir?dirOtpInterval:staffOtpInterval);}};tick();const timer=setInterval(tick,1000);if(isDir)dirOtpInterval=timer;else staffOtpInterval=timer;}
+// OTP length is controlled by Supabase's email template, not by the browser.
+function prepareOtpInput(input){if(!input)return;input.removeAttribute('maxlength');input.maxLength=-1;input.type='text';input.inputMode='text';input.autocomplete='one-time-code';input.setAttribute('autocapitalize','off');input.spellcheck=false;}
+prepareOtpInput($('dirCode'));prepareOtpInput($('staffCode'));prepareOtpInput($('staffEmailCode'));
 
 async function directorAuthRequest(path,method,body){
   if(!sbSession||!sbSession.access_token)throw new Error('Your Director session has expired. Please sign in again.');
@@ -4462,7 +4465,7 @@ async function dirRenderAuth(){
   $('dirSignupSwitch').hidden=!dirRegistrationAvailable||dirAuthMode!=='login';
   $('dirForgot').hidden=dirAuthMode!=='login';$('dirGoogle').hidden=dirAuthMode!=='login';
   $('dirEmail').closest('label')?.toggleAttribute('hidden',dirAuthMode==='reset');$('dirEmail').hidden=dirAuthMode==='reset';
-  const coding=dirAuthMode==='code';$('dirCodeWrap').hidden=!coding;$('dirCode').value='';$('dirCode').required=coding;$('dirResendCode').hidden=!coding;if(!coding){clearInterval(dirOtpInterval);directorOtpExpiresAt=0;}else if(directorOtpExpiresAt>Date.now())startOtpCountdown('director');
+  const coding=dirAuthMode==='code';prepareOtpInput($('dirCode'));$('dirCodeWrap').hidden=!coding;$('dirCode').value='';$('dirCode').required=coding;$('dirResendCode').hidden=!coding;if(!coding){clearInterval(dirOtpInterval);directorOtpExpiresAt=0;}else if(directorOtpExpiresAt>Date.now())startOtpCountdown('director');
   $('dirEmail').required=dirAuthMode!=='reset';$('dirPasswordWrap').hidden=coding;$('dirPass').required=!coding;$('dirPass').value='';$('dirPass').placeholder=dirAuthMode==='reset'?'New password (at least 8 characters)':'Password';
 }
 async function dirAuthSubmit(){
@@ -4471,8 +4474,8 @@ async function dirAuthSubmit(){
   try{
     if(dirAuthMode==='reset'){if(password.length<8)throw new Error('Use at least 8 characters.');await authCall('/auth/v1/user','PUT',{password},dirResetToken);dirResetToken='';dirAuthMode='login';await dirRenderAuth();$('dirHint').textContent='Director password updated. Please sign in with the new password.';}
     else if(dirAuthMode==='code'){
-      const otp=$('dirCode').value.trim();if(!/^\d{6}$/.test(otp))throw new Error('Enter the complete six-digit OTP from your email.');if(!directorOtpExpiresAt||Date.now()>directorOtpExpiresAt)throw new Error('This OTP has expired. Request a new code.');
-      const d=await authCall('/auth/v1/verify','POST',{type:'email',email,token:otp});
+      const otp=$('dirCode').value.trim();if(!otp)throw new Error('Enter the complete OTP from your email.');if(!directorOtpExpiresAt||Date.now()>directorOtpExpiresAt)throw new Error('This OTP has expired. Request a new code.');
+      const d=await authCall('/auth/v1/verify','POST',{type:'signup',email,token:otp});
       sbSession=d;await authCall('/rest/v1/rpc/director_claim','POST',{},d.access_token);await dirAfterLogin();dirAuthMode='login';
     }
     else if(dirAuthMode==='signup'){
@@ -4485,7 +4488,7 @@ async function dirAuthSubmit(){
         try{await authCall('/auth/v1/logout','POST',{},d.access_token);}catch(_e){}
         throw new Error('Email OTP verification is not enabled in Supabase. Enable email OTP verification, then try Director registration again.');
       }
-      dirAuthMode='code';await dirRenderAuth();startOtpCountdown('director');$('dirHint').textContent='A six-digit OTP has been sent to '+email+'. Enter it within 90 seconds to complete Director registration.';
+      dirAuthMode='code';await dirRenderAuth();startOtpCountdown('director');$('dirHint').textContent='An OTP has been sent to '+email+'. Enter it within 90 seconds to complete Director registration.';
     }else{
       sbSession=await sb('/auth/v1/token?grant_type=password','POST',{email,password});
       await dirAfterLogin();
@@ -4502,8 +4505,7 @@ $('dirResendCode').onclick=async()=>{
   if(!email){$('dirHint').textContent='Enter the Director email address first.';return;}
   const button=$('dirResendCode');button.disabled=true;$('dirHint').textContent='Sending a new code…';
   try{await authCall('/auth/v1/resend','POST',{type:'signup',email});startOtpCountdown('director');$('dirHint').textContent='A new OTP has been sent to '+email+'. It expires in 90 seconds.';}
-  catch(e){$('dirHint').textContent=e.message||'The code could not be resent. Please try again later.';}
-  finally{button.disabled=false;}
+  catch(e){button.disabled=false;$('dirHint').textContent=e.message||'The code could not be resent. Please try again later.';}
 };
 async function dirAfterLogin(){
   if(await mokelCall('is_director',{})!==true)throw new Error('This email is not registered as the General Mokel director.');
@@ -4748,7 +4750,7 @@ function dirTab(tab){
     button('Update password',c,async()=>{if(!oldp.value){status.textContent='Enter your current password first.';return;}if(p1.value.length<8){status.textContent='Use at least 8 characters.';return;}if(p1.value!==p2.value){status.textContent='The passwords do not match.';return;}try{const me=await directorAuthRequest('/auth/v1/user','GET');await authCall('/auth/v1/token?grant_type=password','POST',{email:String(me.email||'').toLowerCase(),password:oldp.value});await directorAuthRequest('/auth/v1/user','PUT',{password:p1.value});oldp.value='';p1.value='';p2.value='';status.textContent='Director password updated successfully.';}catch(e){status.textContent=/invalid login credentials|invalid password/i.test(e.message)?'The current password is incorrect. No changes were made.':e.message;}});
     const email=el('input','',c);email.type='email';email.id='dirNewEmail';email.placeholder='New director email address';
     const emailOld=el('input','',c);emailOld.type='password';emailOld.placeholder='Current password (required)';
-    const emailCode=el('input','',c);emailCode.inputMode='numeric';emailCode.placeholder='Code sent to the new email';emailCode.hidden=true;
+    const emailCode=el('input','',c);prepareOtpInput(emailCode);emailCode.placeholder='Paste the complete OTP from the new email';emailCode.hidden=true;
     let newAddress='';
     const emailBtn=button('Send code',c,async()=>{
       const next=email.value.trim().toLowerCase();
@@ -4862,7 +4864,7 @@ async function submitSchoolPayment(){
   <div class="public-form-grid" style="margin-top:12px">
     <div class="public-form-field full" id="staffEmailBox"><label for="staffEmail">Email</label><input id="staffEmail" type="email" autocomplete="email"></div>
     <div class="public-form-field full" id="staffPassBox"><label for="staffPass">Password</label><input id="staffPass" type="password" autocomplete="current-password"></div>
-    <div class="public-form-field full" id="staffCodeBox" hidden><label for="staffCode">Code from your email</label><input id="staffCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code"><small id="staffOtpTimer" aria-live="polite"></small></div>
+    <div class="public-form-field full" id="staffCodeBox" hidden><label for="staffCode">Code from your email</label><input id="staffCode" inputmode="text" autocomplete="one-time-code" placeholder="Paste the complete OTP"><small id="staffOtpTimer" aria-live="polite"></small></div>
   </div>
   <button class="public-btn public-btn-primary" type="button" id="staffGo" style="width:100%;margin-top:10px"></button>
   <button class="public-btn public-btn-outline" type="button" id="staffGoogle" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="https://developers.google.com/identity/images/g-logo.png" alt="" width="20" height="20">Continue with Google</button>
@@ -4965,7 +4967,7 @@ function staffShow(mode){
   const T={login:['School staff sign in','Sign in','Activate school account'],signup:['Activate approved school account','Create password','Back to sign in'],forgot:['Reset password','Email me a reset link','Back to sign in'],reset:['Choose a new password','Save new password','Cancel'],code:['Verify your email with OTP','Verify OTP','Back to sign in']}[mode];
   $('staffTitle').textContent=T[0];$('staffGo').textContent=T[1];$('staffSwitch').textContent=T[2];
   $('staffHelp').textContent=mode==='signup'?'Use the email address on your school’s application. Password: at least 8 characters.':mode==='code'?'Enter the OTP sent to '+pendingEmail+'.':'';
-  $('staffCodeBox').hidden=$('staffResend').hidden=mode!=='code';$('staffCode').value='';if(mode!=='code'){clearInterval(staffOtpInterval);staffOtpExpiresAt=0;}
+  prepareOtpInput($('staffCode'));$('staffCodeBox').hidden=$('staffResend').hidden=mode!=='code';$('staffCode').value='';if(mode!=='code'){clearInterval(staffOtpInterval);staffOtpExpiresAt=0;}
   $('staffEmailBox').hidden=mode==='reset'||mode==='code';$('staffPassBox').hidden=mode==='forgot'||mode==='code';
   $('staffGoogle').hidden=mode!=='login';$('staffForgot').hidden=mode!=='login';$('staffSwitch').hidden=mode==='code'||(mode==='login'&&localStorage.getItem('mokel_staff_activated:'+getCode())==='1');
 }
@@ -4988,14 +4990,14 @@ $('staffGo').onclick=async()=>{
   try{
     localStorage.setItem(CODE_KEY,getCode());
     if(staffMode==='code'){
-      const token=$('staffCode').value.trim();if(!/^\d{6}$/.test(token))throw new Error('Enter the complete six-digit OTP from your email.');if(!staffOtpExpiresAt||Date.now()>staffOtpExpiresAt)throw new Error('This OTP has expired. Request a new code.');
-      await staffEnter(await authCall('/auth/v1/verify','POST',{type:'email',email:pendingEmail,token}));
+      const token=$('staffCode').value.trim();if(!token)throw new Error('Enter the complete OTP from your email.');if(!staffOtpExpiresAt||Date.now()>staffOtpExpiresAt)throw new Error('This OTP has expired. Request a new code.');
+      await staffEnter(await authCall('/auth/v1/verify','POST',{type:'signup',email:pendingEmail,token}));
     }else if(staffMode==='signup'){
       await authCall('/rest/v1/rpc/staff_registration_check','POST',{p_code:getCode(),p_email:email});
       const d=await authCall('/auth/v1/signup','POST',{email,password});
       if(d.access_token){try{await authCall('/auth/v1/logout','POST',{},d.access_token);}catch(_e){}throw new Error('Email OTP verification is not enabled. Enable Confirm email in Supabase before staff registration.');}
       else if((d.user||d).identities?.length===0){staffSay('An account with this email already exists. Sign in, or use Forgot password.');}
-      else{pendingEmail=email;staffShow('code');startOtpCountdown('staff');staffSay('A six-digit OTP has been sent. Enter it within 90 seconds to complete registration.');}
+      else{pendingEmail=email;staffShow('code');startOtpCountdown('staff');staffSay('An OTP has been sent. Paste the complete code within 90 seconds to complete registration.');}
     }else if(staffMode==='forgot'){await authCall('/auth/v1/recover'+back,'POST',{email});staffSay('If that email has an account, a reset link is on its way.');}
     else if(staffMode==='reset'){
       await authCall('/auth/v1/user','PUT',{password},resetToken);

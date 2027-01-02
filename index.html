@@ -337,6 +337,11 @@ td{background:white}
 .public-footer .footer-copy{font-weight:600!important}
 .public-legal-links .footer-director-link{font-weight:800!important}
 </style>
+<style>
+.workspace-footer{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:18px 24px 0;padding:14px 0 18px;border-top:1px solid #e5e7eb;color:#64748b;font-size:12px;line-height:1.6;text-align:left}
+.workspace-footer strong{color:#334155;font-weight:800}
+@media(max-width:600px){.workspace-footer{margin-left:14px;margin-right:14px}}
+</style>
 </head>
 <body>
 
@@ -1065,13 +1070,17 @@ td{background:white}
 </section>
 
 </div>
+<footer class="workspace-footer" id="mokelWorkspaceFooter">
+  <strong>A product of Mokel Technologies</strong>
+  <span>© <span id="workspaceYear"></span> Mokel Assessment Hub. All rights reserved.</span>
+</footer>
 </main>
 </div>
 
 <script>
 
 /* PUBLIC MOKEL WEBSITE NAVIGATION */
-document.addEventListener('DOMContentLoaded',()=>{const y=document.getElementById('publicYear');if(y)y.textContent=String(new Date().getFullYear());});
+document.addEventListener('DOMContentLoaded',()=>{const year=String(new Date().getFullYear());const publicYear=document.getElementById('publicYear');if(publicYear)publicYear.textContent=year;const workspaceYear=document.getElementById('workspaceYear');if(workspaceYear)workspaceYear.textContent=year;});
 function togglePublicMenu(){
   const links=document.getElementById("publicNavLinks");
   const menu=document.querySelector(".public-menu");
